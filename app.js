@@ -11,7 +11,7 @@ const path = require('path');
 const { requireAuth, checkUser } = require('./server/authMiddleware/authMiddleware');
 
 const app = express();
-const PORT = 5500 || process.env.PORT;
+const PORT = 6500 || process.env.PORT;
 
 // Configure multer for form data (no file uploads)
 // const upload = multer({ storage: multer.memoryStorage() });
