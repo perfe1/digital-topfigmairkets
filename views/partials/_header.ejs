@@ -1,0 +1,111 @@
+<!DOCTYPE index.php>
+<index.php lang="en">
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.svg">
+    <title>Home - Digital Figtop</title>
+    <!-- bootstrap min css -->
+    <link rel="stylesheet preload" href="assets/css/plugins/fontawesome-6.css" as="style">
+    <link rel="stylesheet preload" href="assets/css/plugins/unicons.css" as="style">
+    <link rel="stylesheet preload" href="assets/css/plugins/swiper.min.css" as="style">
+    <link rel="stylesheet preload" href="assets/css/vendor/metismenu.css" as="style">
+    <link rel="stylesheet preload" href="assets/css/vendor/bootstrap.min.css" as="style">
+    <!-- custom css style -->
+    <link rel="stylesheet preload" href="assets/css/style.css" as="style">
+</head>
+
+<body class="dark-version">
+
+    
+<!-- rts header area start -->
+    <header class="header-one header--sticky">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="header-main-wrapper">
+                        <a href="/" class="logo">
+                            <img width="150px" src="images/logo.svg" alt="logo">
+                        </a>
+                        <!-- nav -->
+                        <div class="nav-area-main d-xl-block d-lg-block d-md-none d-sm-none d-none">
+                            <nav>
+                                <ul>
+                                    <li class="">
+                                        <a class="links-main" href="/">Home</a>
+                                       
+                                    </li>
+                                    <li><a class="links-main" href="/#myTabContent">Pricing</a></li>
+                                    <li><a class="links-main" href="/about">About Us</a></li>
+                                    <li><a class="links-main" href="/contact">Contact Us</a></li>
+                                    <li><a class="links-main" href="/privacy">Privacy</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+                        <!-- nav end -->
+                        <div class="button-area">
+                            <a href="/signin" class="rts-btn btn-lonly mr--30">Sign in</a>
+                            <a href="/signup" class="rts-btn btn-blur">Get Started</a>
+                        </div>
+
+                        <div class="menu-btn d-xl-none d-lg-none d-md-block d-sm-block" id="menu-btn" style="margin-right:13px">
+                            <svg width="20" height="16" viewbox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect y="14" width="20" height="2" fill="#1F1F25"></rect>
+                                <rect y="7" width="20" height="2" fill="#1F1F25"></rect>
+                                <rect width="20" height="2" fill="#1F1F25"></rect>
+                            </svg>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+    const scrollLink = document.querySelectorAll('a[href^="#"]');
+    const contentDiv = document.getElementById("myTabContent");
+
+    scrollLink.forEach(function (link) {
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
+            smoothScrollTo(contentDiv);
+        });
+    });
+
+    function smoothScrollTo(target) {
+        const startPosition = window.pageYOffset;
+        const targetPosition = target.getBoundingClientRect().top + startPosition;
+        const duration = 1000; // Adjust the duration as needed (in milliseconds)
+        let startTime;
+
+        function animation(currentTime) {
+            if (startTime === undefined) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+            const scrollY = easeInOutCubic(timeElapsed, startPosition, targetPosition - startPosition, duration);
+            window.scrollTo(0, scrollY);
+
+            // Add a fade-in effect while scrolling
+            const opacity = (scrollY - startPosition) / (targetPosition - startPosition);
+            target.style.opacity = opacity;
+
+            if (timeElapsed < duration) requestAnimationFrame(animation);
+        }
+
+        function easeInOutCubic(t, b, c, d) {
+            t /= d / 2;
+            if (t < 1) return c / 2 * t * t * t + b;
+            t -= 2;
+            return c / 2 * (t * t * t + 2) + b;
+        }
+
+        requestAnimationFrame(animation);
+    }
+});
+
+    </script>
+    <!-- rts header area end -->    <!-- open up banner area start -->

@@ -1,0 +1,99 @@
+
+const mongoose = require('mongoose');
+
+
+const depositSchema = new mongoose.Schema({
+    type:{
+        type: String,
+        required: true
+    },
+    amount: {
+        type: String
+    },
+   
+    status: {
+        type: String,
+        default: 'pending'
+    },
+
+    image:{
+        type: String,
+        // required: true
+    },
+    narration:{
+        type: String,
+        default: "Payment"
+    },
+
+    owner:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'user',
+        // required: true
+    }
+}, {timestamps: true});
+
+const Deposit = mongoose.model('deposit', depositSchema);
+
+module.exports = Deposit;
+
+
+router.get("/deposit", userController.depositPage)
+
+router.post("/deposit/:id",upload.single('depositProof'), userController.depositPage_post)
+
+
+module.exports.depositPage = async (req, res) => {
+    try {
+        const wallet = await Wallet.findOne(); // Assuming one default wallet for simplicity
+        res.render('deposit', { wallet });
+    } catch (error) {
+        console.error(error);
+        req.flash('error', 'Error loading deposit page');
+        res.render('deposit', { wallet: null });
+    }
+};
+
+module.exports.depositPage_post = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const { depositmethod, amount, narration } = req.body;
+
+        // Find user by ID
+        const user = await User.findById(id);
+        if (!user) {
+            req.flash('error', 'User not found');
+            return res.redirect('/deposit');
+        }
+
+        // Prepare deposit data
+        const depositData = {
+            type: depositmethod,
+            amount,
+            narration,
+            owner: user._id
+        };
+
+        // Handle file upload if provided
+        if (req.file) {
+            const result = await cloudinary.uploader.upload(req.file.path);
+            depositData.image = result.secure_url;
+            fs.unlinkSync(req.file.path);
+        }
+
+        // Create and save deposit
+        const deposit = new Deposit(depositData);
+        await deposit.save();
+
+        // Add deposit ID to user's deposits array and save user
+        user.deposits.push(deposit._id);
+        await user.save();
+
+        // Success response
+        req.flash('success', 'Deposit submitted successfully');
+        res.redirect(`/transactions/${id}`);
+    } catch (error) {
+        console.error(error);
+        req.flash('error', 'Error submitting deposit');
+        res.redirect('/deposit');
+    }
+};

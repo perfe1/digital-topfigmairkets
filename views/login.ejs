@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en-uk" dir="ltr">
+<head>
+    <!-- Standard Meta -->
+    <meta charset="utf-8">
+    <meta name="description" content="">
+    <meta name="keywords" content="investment, Forex, Trading, Bitcoin, Cryptocurrency, Global investment, Live Trade, Trading class, indics">
+    <meta name="author" content="Paul Hubweb & Tech">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#313131">
+    <!-- Site Properties -->
+    <title>Sign In - Digital Figtop</title>
+    <link rel="shortcut icon" href="/img/cfc-markets-logo.png" type="image/x-icon">
+    <link rel="apple-touch-icon-precomposed" href="img/cfc-markets-logo.png">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/vendors/uikit.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/magnific-popup.css">
+
+    <script src="plugins/sweetalerts/promise-polyfill.js"></script>
+    <link href="plugins/sweetalerts/sweetalert.css" rel="stylesheet" type="text/css">
+</head>
+
+<body style="background-color:#0e121b; color:#fff;">
+    <!-- preloader begin -->
+    <div class="in-loader">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <!-- preloader end -->
+    <main>
+        <!-- section content begin -->
+        <div class="uk-section uk-padding-remove-vertical">
+            <div class="uk-container uk-container-expand">
+                <div class="uk-grid" data-uk-height-viewport="expand: true">
+                    <div class="uk-width-3-5@m uk-background-cover uk-background-center-right uk-visible@m uk-box-shadow-xlarge" style="background-image: url(img/h.jpg);">
+                    </div>
+                    <div class="uk-width-expand@m uk-flex uk-flex-middle">
+                        <div class="uk-grid uk-flex-center">
+                            <div class="uk-width-3-5@m">
+                                <div class="in-padding-horizontal@s" id="users">
+                                    <!-- module logo begin -->
+                                    <a class="uk-logo" href="/">
+                                        <img class="uk-margin-small-right in-offset-top-10" src="img/in-lazy.gif" data-src="images/logo.svg" alt="wave" style="padding-top: 40px;" width="354" height="29" data-uk-img="">
+                                    </a>
+                                    <!-- module logo end -->
+                                    <p class="uk-text-lead uk-margin-top uk-margin-remove-bottom">Log into your account</p>
+                                    <p class="uk-text-small uk-margin-remove-top uk-margin-medium-bottom">Don't have an account? <a href="/signup"><b style="color:#3F3EED;">Register here</b></a></p>
+
+                                    <!-- Flash messages -->
+                                    <% if (messages.success) { %>
+                                      <div class="uk-alert-success" uk-alert>
+                                        <a class="uk-alert-close" uk-close></a>
+                                        <p><%= messages.success %></p>
+                                      </div>
+                                    <% } %>
+                                    <% if (messages.error) { %>
+                                      <div class="uk-alert-danger" uk-alert>
+                                        <a class="uk-alert-close" uk-close></a>
+                                        <p><%= messages.error %></p>
+                                      </div>
+                                    <% } %>
+
+                                    <!-- login form begin -->
+                                    <form class="uk-grid uk-form" id="loginForm" action="/signin">
+                                        <div class="uk-margin-small uk-width-1-1 uk-inline">
+                                            <span class="uk-form-icon uk-form-icon-flip fas fa-user fa-sm"></span>
+                                            <input style="background-color:#0e121b;" class="uk-input uk-border-rounded" id="email" name="email" type="email" placeholder="Email" required="">
+                                            <span style="color: red; list-style: none;" class="error email"></span>
+                                        </div>
+                                        <div class="uk-margin-small uk-width-1-1 uk-inline">
+                                            <span class="uk-form-icon uk-form-icon-flip fas fa-lock fa-sm"></span>
+                                            <input style="background-color:#0e121b;" class="uk-input uk-border-rounded" id="password" name="password" type="password" placeholder="Password" required="">
+                                            <span style="color: red; list-style: none;" class="error password"></span>
+                                        </div>
+                                        <div class="uk-margin-small uk-width-auto uk-text-small">
+                                            <label><input class="uk-checkbox uk-border-rounded" type="checkbox"> Remember me</label>
+                                        </div>
+                                        <div class="uk-margin-small uk-width-1-1">
+                                            <button class="uk-button uk-width-1-1 uk-button-primary uk-border-rounded uk-float-left" type="submit" id="btnSignin" style="background-color:#3F3EED;">Sign In</button>
+                                        </div>
+                                    </form>
+                                    <!-- login form end -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- section content end -->
+
+        <!-- Javascript -->
+        <script src="plugins/jquery-3.1.1.min.js"></script>
+        <script src="plugins/sweetalerts/sweetalert2.min.js"></script>
+        <script src="%40popperjs/core%402.11.8/dist/umd/popper.js"></script>
+        <script src="js/vendors/uikit.min.js"></script>
+        <script src="js/vendors/indonez.min.js"></script>
+        <script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.html"></script>
+
+        <script>
+            const form = document.querySelector('#loginForm');
+            const errors = {
+                email: document.querySelector('.error.email'),
+                password: document.querySelector('.error.password')
+            };
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                // Clear errors
+                Object.values(errors).forEach(error => {
+                    if (error) error.textContent = '';
+                });
+
+                // Get form values
+                const email = form.email.value;
+                const password = form.password.value;
+
+                console.log('Form data:', { email, password }); // Debug: Log form data
+
+                try {
+                    const res = await fetch('/signin', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password }),
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+
+                    console.log('Server response:', data); // Debug: Log server response
+
+                    if (data.errors) {
+                        console.log('Server errors:', data.errors); // Debug: Log errors
+                        let hasErrors = false;
+                        Object.keys(data.errors).forEach(key => {
+                            if (errors[key] && data.errors[key]) {
+                                errors[key].textContent = data.errors[key];
+                                hasErrors = true;
+                            }
+                        });
+                        // Display generic error if no specific field errors
+                        if (!hasErrors && data.errors.email) {
+                            const errorDiv = document.createElement('div');
+                            errorDiv.className = 'uk-alert-danger';
+                            errorDiv.setAttribute('uk-alert', '');
+                            errorDiv.innerHTML = `
+                                <a class="uk-alert-close" uk-close></a>
+                                <p>${data.errors.email || 'An unexpected error occurred. Please try again.'}</p>
+                            `;
+                            form.prepend(errorDiv);
+                        }
+                        if (data.redirect) {
+                            window.location.assign(data.redirect);
+                        }
+                        return;
+                    }
+
+                    if (data.user) {
+                        window.location.assign('/dashboard');
+                    }
+                } catch (err) {
+                    console.error('Fetch error:', err);
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'uk-alert-danger';
+                    errorDiv.setAttribute('uk-alert', '');
+                    errorDiv.innerHTML = `
+                        <a class="uk-alert-close" uk-close></a>
+                        <p>An unexpected error occurred: ${err.message}. Please try again.</p>
+                    `;
+                    form.prepend(errorDiv);
+                }
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,230 @@
+<div class="container py-4">
+  <!-- Search Form -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <form action="/searchUsers" method="POST" class="d-flex align-items-center gap-2">
+        <div class="input-group">
+          <span class="input-group-text bg-primary text-white border-0"><i class="bi bi-search"></i></span>
+          <input type="text" id="search" name="search" class="form-control shadow-sm" placeholder="Search by first or last name" value="">
+        </div>
+        <button type="submit" class="btn btn-primary shadow-sm">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Filter Dropdown -->
+  <div class="row mb-4">
+    <div class="col-12 col-md-4">
+      <label for="statusFilter" class="form-label fw-bold">Filter by Status</label>
+      <select id="statusFilter" class="form-select shadow-sm">
+        <option value="all" <%= status === 'all' ? 'selected' : '' %>>All</option>
+        <option value="active" <%= status === 'active' ? 'selected' : '' %>>Active</option>
+        <option value="suspended" <%= status === 'suspended' ? 'selected' : '' %>>Suspended</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- User Table -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=index&order=<%= sort === 'index' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  S/N
+                  <% if (sort === 'index') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=fullname&order=<%= sort === 'fullname' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  Full Name
+                  <% if (sort === 'fullname') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=email&order=<%= sort === 'email' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  Email
+                  <% if (sort === 'email') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=country&order=<%= sort === 'country' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  Country
+                  <% if (sort === 'country') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=phone&order=<%= sort === 'phone' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  Telephone
+                  <% if (sort === 'phone') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">
+                <a href="?page=<%= page %>&sort=isSuspended&order=<%= sort === 'isSuspended' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
+                  Status
+                  <% if (sort === 'isSuspended') { %>
+                    <%= order === 'asc' ? '↑' : '↓' %>
+                  <% } %>
+                </a>
+              </th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (user.length > 0) { %>
+              <% user.forEach((element, index) => { %>
+                <tr>
+                  <td><%= index + 1 + (page - 1) * 100 %></td>
+                  <td><%= element.fullname %></td>
+                  <td><%= element.email %></td>
+                  <td><%= element.country %></td>
+                  <td><%= element.tel %></td>
+                  <td>
+                    <span class="badge <%= element.isSuspended ? 'bg-danger' : 'bg-success' %>">
+                      <%= element.isSuspended ? 'Suspended' : 'Active' %>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="/viewUser/<%= element._id %>" class="btn btn-sm btn-primary" title="View">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                      <a href="/editUser/<%= element._id %>" class="btn btn-sm btn-warning" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+                      <form action="/suspendUser/<%= element._id %>" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm <%= element.isSuspended ? 'btn-success' : 'btn-secondary' %>" title="<%= element.isSuspended ? 'Activate' : 'Suspend' %>">
+                          <i class="bi <%= element.isSuspended ? 'bi-play-fill' : 'bi-pause-fill' %>"></i>
+                        </button>
+                      </form>
+                      <form action="/deleteUser/<%= element._id %>?_method=DELETE" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" class="text-center py-4">No users found in the database!</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination Controls -->
+  <% if (totalPages > 1) { %>
+    <nav aria-label="Pagination" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item <%= page === 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="<%= page === 1 ? '#' : `?page=${page - 1}&sort=${sort}&order=${order}&status=${status}` %>" aria-label="Previous">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        <% for (let i = 1; i <= totalPages; i++) { %>
+          <li class="page-item <%= page === i ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= i %>&sort=<%= sort %>&order=<%= order %>&status=<%= status %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= page === totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="<%= page === totalPages ? '#' : `?page=${page + 1}&sort=${sort}&order=${order}&status=${status}` %>" aria-label="Next">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  <% } %>
+</div>
+
+
+<style>
+  /* Custom styles to enhance Bootstrap */
+  body {
+    background-color: #f8f9fa;
+  }
+
+  .table th a:hover {
+    text-decoration: underline;
+  }
+
+  .badge {
+    font-size: 0.9rem;
+    padding: 0.4em 0.8em;
+  }
+
+  .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .table-responsive {
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .card {
+    border: none;
+    border-radius: 0.5rem;
+  }
+
+  .pagination .page-link {
+    transition: all 0.3s ease;
+  }
+
+  .pagination .page-item.active .page-link {
+    background-color: #286090;
+    border-color: #286090;
+  }
+
+  .pagination .page-item.disabled .page-link {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .form-control, .form-select {
+    border-radius: 0.5rem;
+  }
+
+  .input-group-text {
+    border-radius: 0.5rem 0 0 0.5rem;
+  }
+
+  .btn-primary {
+    background-color: #286090;
+    border-color: #286090;
+  }
+
+  .btn-primary:hover {
+    background-color: #1f4a6b;
+    border-color: #1f4a6b;
+  }
+
+  @media (max-width: 576px) {
+    .d-flex.gap-2 {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-sm {
+      margin: 0.2rem;
+    }
+  }
+</style>  
