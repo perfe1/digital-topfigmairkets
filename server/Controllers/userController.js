@@ -40,15 +40,15 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
     port: 465,
     secure: true,
     auth: {
-    user: 'genotpcodes@gmail.com',
-      pass: 'efviedgtscxoxhwj'
+    user: 'digitaltopfigmairkets@gmail.com',
+      pass: 'jgscqjhzpsulnagz'
     }
   });
 
   const verificationUrl = generateVerificationUrl(userId, verificationToken);
 
   const mailOptions = {
-    from: 'genotpcodes@gmail.com', // Update to match your domain
+    from: 'support@digital-topfigmairkets.com', // Update to match your domain
     to: email,
     subject: 'Verify Your Email - Digital Figtop',
     html: `
@@ -67,7 +67,7 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
           <p><a href="${verificationUrl}" style="color: #4A90E2; text-decoration: none;">${verificationUrl}</a></p>
           <!-- Contact/Support Links in Body -->
           <div style="margin: 20px 0; display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
               <span>Contact Support</span>
             </a>
@@ -81,11 +81,11 @@ const sendVerificationEmail = async (email, fullname, verificationToken, userId)
         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
           <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
               <span>Contact Support</span>
             </a>
-            <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
               <span>Visit Website</span>
             </a>
