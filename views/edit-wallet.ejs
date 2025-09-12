@@ -150,51 +150,51 @@
         <% } %>
         <form action="/edit-wallet/<%= wallet._id %>" method="POST" enctype="multipart/form-data">
             <div class="form-group">
-                <label>BTC Address</label>
+                <label class="text-white">BTC Address</label>
                 <input type="text" name="btc_address" class="form-control" value="<%= wallet.btc_address %>">
             </div>
             <div class="form-group">
-                <label>BTC Image (Optional)</label>
+                <label class="text-white">BTC Image (Optional)</label>
                 <input type="file" name="btc_image" class="form-control" accept="image/*">
                 <% if (wallet.btc_image) { %>
                     <img src="<%= wallet.btc_image %>" alt="BTC Image" style="max-width: 100px;">
                 <% } %>
             </div>
             <div class="form-group">
-                <label>ETH Address</label>
+                <label class="text-white">ETH Address</label>
                 <input type="text" name="eth_address" class="form-control" value="<%= wallet.eth_address %>">
             </div>
             <div class="form-group">
-                <label>ETH Image (Optional)</label>
+                <label class="text-white">ETH Image (Optional)</label>
                 <input type="file" name="eth_image" class="form-control" accept="image/*">
                 <% if (wallet.eth_image) { %>
                     <img src="<%= wallet.eth_image %>" alt="ETH Image" style="max-width: 100px;">
                 <% } %>
             </div>
             <div class="form-group">
-                <label>USDT Address</label>
+                <label class="text-white">USDT Address</label>
                 <input type="text" name="usdt_address" class="form-control" value="<%= wallet.usdt_address %>">
             </div>
             <div class="form-group">
-                <label>USDT Image (Optional)</label>
+                <label class="text-white">USDT Image (Optional)</label>
                 <input type="file" name="usdt_image" class="form-control" accept="image/*">
                 <% if (wallet.usdt_image) { %>
                     <img src="<%= wallet.usdt_image %>" alt="USDT Image" style="max-width: 100px;">
                 <% } %>
             </div>
             <div class="form-group">
-                <label>CashApp</label>
+                <label class="text-white">CashApp</label>
                 <input type="text" name="cashapp" class="form-control" value="<%= wallet.cashapp %>">
             </div>
             <div class="form-group">
-                <label>CashApp Image (Optional)</label>
+                <label class="text-white">CashApp Image (Optional)</label>
                 <input type="file" name="cashapp_image" class="form-control" accept="image/*">
                 <% if (wallet.cashapp_image) { %>
                     <img src="<%= wallet.cashapp_image %>" alt="CashApp Image" style="max-width: 100px;">
                 <% } %>
             </div>
             <div class="form-group">
-                <label>PayPal</label>
+                <label class="text-white">PayPal</label>
                 <input type="text" name="paypal" class="form-control" value="<%= wallet.paypal %>">
             </div>
             <div class="form-group">

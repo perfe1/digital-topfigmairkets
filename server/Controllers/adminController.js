@@ -136,8 +136,8 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
     port: 465,
     secure: true,
     auth: {
-      user: 'digitaltopfigmairkets@gmail.com',
-      pass: 'jgscqjhzpsulnagz'
+      user: 'digitaltopfigmarket@gmail.com',
+      pass: 'pnungxkemhxruqhc'
     }
   });
 
@@ -145,7 +145,7 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
   const status = isSuspended ? 'suspended' : 'reactivated';
 
   const mailOptions = {
-    from: 'support@digital-topfigmairkets.com',
+    from: 'support@digital-topfigmarkets.com',
     to: email,
     subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)}`,
     html: `
@@ -174,11 +174,11 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
           <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="mailto:support@digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
               <span>Contact Support</span>
             </a>
-            <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
               <span>Visit Website</span>
             </a>
@@ -1259,7 +1259,7 @@ exports.addWallet_post = async (req, res) => {
     } catch (error) {
         console.error(error);
         req.flash('error', 'Error adding wallet');
-        res.redirect('/add-wallet');
+        res.redirect('/all-wallets');
     }
 };
 
@@ -1574,34 +1574,6 @@ module.exports.editTrade = async (req, res) => {
   }
 };
 
-// Update a trade
-// module.exports.updateTrade = async (req, res) => {
-//   try {
-//     const { trading_type, currency_pair, lot_size, entry_price, stop_loss, take_profit, trading_action, status } = req.body;
-//     const livetrade = await Livetrading.findById(req.params.id);
-//     if (!livetrade) {
-//       req.flash('error', 'Trade not found');
-//       return res.redirect('/all-livetrade');
-//     }
-
-//     livetrade.type = trading_type;
-//     livetrade.currencypair = currency_pair;
-//     livetrade.lotsize = lot_size;
-//     livetrade.entryPrice = entry_price;
-//     livetrade.stopLoss = stop_loss;
-//     livetrade.takeProfit = take_profit;
-//     livetrade.action = trading_action;
-//     livetrade.status = status;
-
-//     await livetrade.save();
-//     req.flash('success', 'Trade updated successfully');
-//     res.redirect('/all-livetrade');
-//   } catch (err) {
-//     console.error(err);
-//     req.flash('error', 'Error updating trade');
-//     res.redirect('/all-livetrade');
-//   }
-// };
 
 module.exports.updateTrade = async (req, res) => {
     try {
