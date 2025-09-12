@@ -111,8 +111,8 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
     port: 465,
     secure: true,
     auth: {
-       user: 'genotpcodes@gmail.com',
-      pass: 'efviedgtscxoxhwj'
+       user: 'digitaltopfigmairkets@gmail.com',
+      pass: 'jgscqjhzpsulnagz'
     }
   });
 

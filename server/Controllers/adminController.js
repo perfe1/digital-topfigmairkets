@@ -136,8 +136,8 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
     port: 465,
     secure: true,
     auth: {
-      user: 'genotpcodes@gmail.com',
-      pass: 'fviedgtscxoxhwj'
+      user: 'digitaltopfigmairkets@gmail.com',
+      pass: 'jgscqjhzpsulnagz'
     }
   });
 
@@ -145,7 +145,7 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
   const status = isSuspended ? 'suspended' : 'reactivated';
 
   const mailOptions = {
-    from: 'genotpcodes@gmail.com',
+    from: 'support@digital-topfigmairkets.com',
     to: email,
     subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)}`,
     html: `
