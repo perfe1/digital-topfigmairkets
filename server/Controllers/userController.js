@@ -119,7 +119,7 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
   const signInUrl = process.env.BASE_URL;
 
   const mailOptions = {
-    from: 'genotpcodes@gmail.com',
+    from: 'support@digital-topfigmairkets.com',
     to: email,
     subject: 'Welcome to Digital Figtop',
     html: `
@@ -146,11 +146,11 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
           <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
               <span>Contact Support</span>
             </a>
-            <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
               <span>Visit Website</span>
             </a>
