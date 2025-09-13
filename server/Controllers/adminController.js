@@ -1255,7 +1255,7 @@ exports.addWallet_post = async (req, res) => {
         const wallet = new Wallet(walletData);
         await wallet.save();
         req.flash('success', 'Wallet added successfully');
-        res.redirect('/wallets');
+        res.redirect('/all-wallets');
     } catch (error) {
         console.error(error);
         req.flash('error', 'Error adding wallet');
