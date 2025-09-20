@@ -450,70 +450,6 @@ module.exports.verifyPage = async (req, res) => {
     }
 };
 
-// module.exports.verifyPage_post = async (req, res) => {
-//     try {
-//         const user = await User.findById(req.params.id);
-//         if (!user) {
-//             return res.status(400).json({ error: 'User not found' });
-//         }
-
-//         if (user.kycVerified) {
-//             return res.status(400).json({ error: 'User already verified' });
-//         }
-
-//         const {
-//             email, username, fullname, city, gender, dob,
-//             marital_status, age, address
-//         } = req.body;
-
-//         // Log the received form data for debugging
-//         console.log('Received form data:', {
-//             email, username, fullname, city, gender, dob,
-//             marital_status, age, address
-//         });
-
-//         // Validate required fields (allow non-empty strings)
-//         if (!email?.trim() || !username?.trim() || !fullname?.trim() || !city?.trim() || !gender?.trim() || !dob?.trim() || !marital_status?.trim() || !age?.trim() || !address?.trim()) {
-//             return res.status(400).json({ error: 'All fields are required and must not be empty' });
-//         }
-
-//         // Handle file uploads
-//         const idcardFront = req.files['idcardFront'] ? req.files['idcardFront'][0].path : null;
-//         const idcardBack = req.files['idcardBack'] ? req.files['idcardBack'][0].path : null;
-
-//         if (!idcardFront || !idcardBack) {
-//             return res.status(400).json({ error: 'Both ID card images are required' });
-//         }
-
-//         // Create new verification document
-//         const verification = new Verify({
-//             email,
-//             username,
-//             fullname,
-//             city,
-//             gender,
-//             dateofBirth: dob,
-//             marital: marital_status,
-//             age,
-//             address,
-//             image: idcardFront,
-//             backImage: idcardBack,
-//             owner: user._id
-//         });
-
-//         await verification.save();
-
-//         // Update user's verified array and kycVerified status
-//         user.verified.push(verification._id);
-//         user.kycVerified = true;
-//         await user.save();
-
-//         res.status(200).json({ message: 'Verification submitted successfully' });
-//     } catch (error) {
-//         console.error('Error in verifyPage_post:', error);
-//         res.status(500).json({ error: 'Server error: ' + error.message });
-//     }
-// };
 
 
 module.exports.verifyPage_post = async (req, res) => {
@@ -783,6 +719,13 @@ module.exports.withdrawPage_post = async (req, res) => {
             return res.redirect('/withdraw');
         }
 
+        // Check verification status for withdrawal limits
+        const maxUnverifiedLimit = 300;
+        if (user.verifiedStatus === 'not Verified!' && withdrawalAmount > maxUnverifiedLimit) {
+            req.flash('error', `Unverified accounts can only withdraw up to $${maxUnverifiedLimit}. Please complete your verification to withdraw larger amounts.`);
+            return res.redirect('/withdraw');
+        }
+
         // Prepare withdrawal data
         const withdrawData = {
             amount: withdrawalAmount,
@@ -836,32 +779,6 @@ module.exports.withdrawPage_post = async (req, res) => {
 };
 
 
-// module.exports.transactionsPage = async (req, res) => {
-//     try {
-//         const id = req.params.id;
-//         console.log('Fetching user with ID:', id);
-
-//         const user = await User.findById(id)
-//             .populate({
-//                 path: 'deposits',
-//                 options: { sort: { createdAt: -1 } } // Sort deposits by createdAt descending
-//             })
-//             .populate({
-//                 path: 'withdraws', // Match schema field name
-//                 options: { sort: { createdAt: -1 } } // Sort withdrawals by createdAt descending
-//             });
-//         // res.render('transactions', { user });
-//           res.render('transactions', { 
-//             deposits: [], 
-//             withdraws: [], 
-//             messages: req.flash(),
-//             user
-//         });
-//     } catch (error) {
-//         console.error('Error in transactionsPage:', error);
-//         req.flash('error', 'Error fetching transactions');
-//     }
-// };
 
 
 module.exports.transactionsPage = async (req, res) => {
@@ -1008,63 +925,6 @@ module.exports.upgradePage = async (req, res) => {
     }3
 };
 
-// module.exports.upgradePage_post = async (req, res) => {
-//     try {
-//      const id =  req.params.id
-//         const { upgraderequest, paymentmethod, amount, narration } = req.body;
-//         const user = await User.findById(id); // Use req.user._id instead of req.params.id
-
-//         if (!user) {
-//             return res.status(404).json({ error: 'User not found' });
-//         }
-
-//         // Validate amount against user.available
-//         const availableBalance = parseFloat(user.available);
-//         const requestedAmount = parseFloat(amount);
-//         if (isNaN(requestedAmount) || requestedAmount <= 0) {
-//             return res.status(400).json({ error: 'Invalid amount' });
-//         }
-//         if (requestedAmount > availableBalance) {
-//             return res.status(400).json({ error: `Insufficient balance. Available: €${availableBalance}` });
-//         }
-
-//         // Validate inputs
-//         if (!upgraderequest || !paymentmethod || !narration) {
-//             return res.status(400).json({ error: 'All fields are required' });
-//         }
-
-//         // Upload proof of payment to Cloudinary
-//         let imageUrl = '';
-//         if (req.file) {
-//             const result = await cloudinary.uploader.upload(req.file.path, {
-//                 folder: 'upgrade_proofs'
-//             });
-//             imageUrl = result.secure_url;
-//         } else {
-//             return res.status(400).json({ error: 'Proof of payment is required' });
-//         }
-
-//         // Create new upgrade request
-//         const upgrade = new Upgrade({
-//             upgraderequest,
-//             amount: requestedAmount.toString(),
-//             method: paymentmethod,
-//             status: 'pending',
-//             image: imageUrl,
-//              owner: user._id// Link to user
-//         });
-//         await upgrade.save();
-
-//         // Link upgrade to user
-//         user.upgrades.push(upgrade._id);
-//         await user.save();
-
-//         res.status(200).json({ message: 'Upgrade request submitted successfully' });
-//     } catch (error) {
-//         console.error('Error in upgradePage_post:', error);
-//         res.status(500).json({ error: 'Failed to submit upgrade request' });
-//     }
-// };
 
 module.exports.upgradePage_post = async (req, res) => {
     try {
