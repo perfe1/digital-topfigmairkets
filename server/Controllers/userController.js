@@ -13,8 +13,8 @@ const Livetrading = require("../Model/livetradingSchema")
 const stockTrade   = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
 const jwt = require('jsonwebtoken');
-const nodemailer = require('nodemailer');
-const crypto = require('crypto');
+// const nodemailer = require('nodemailer');
+// const crypto = require('crypto');
 const validator = require('validator');
 const fs = require('fs');
 const fsPromises = require('fs').promises;
@@ -28,146 +28,146 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 // Generate verification URL dynamically
-const generateVerificationUrl = (userId, verificationToken) => {
-  const baseUrl = process.env.BASE_URL;
-  return `${baseUrl}/verify-email?user=${userId}&ver_code=${verificationToken}`;
-};
+// const generateVerificationUrl = (userId, verificationToken) => {
+//   const baseUrl = process.env.BASE_URL;
+//   return `${baseUrl}/verify-email?user=${userId}&ver_code=${verificationToken}`;
+// };
 
 // Send verification email
-const sendVerificationEmail = async (email, fullname, verificationToken, userId) => {
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-    user: 'digitaltopfigmairkets@gmail.com',
-      pass: 'jgscqjhzpsulnagz'
-    }
-  });
+// const sendVerificationEmail = async (email, fullname, verificationToken, userId) => {
+//   const transporter = nodemailer.createTransport({
+//     host: 'smtp.gmail.com',
+//     port: 465,
+//     secure: true,
+//     auth: {
+//     user: 'digitaltopfigmairkets@gmail.com',
+//       pass: 'jgscqjhzpsulnagz'
+//     }
+//   });
 
-  const verificationUrl = generateVerificationUrl(userId, verificationToken);
+//   const verificationUrl = generateVerificationUrl(userId, verificationToken);
 
-  const mailOptions = {
-    from: 'support@digital-topfigmairkets.com', // Update to match your domain
-    to: email,
-    subject: 'Verify Your Email - Digital Figtop',
-    html: `
-      <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
-        <!-- Header -->
-        <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
-          <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
-          <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Verify Your Email Account</h2>
-        </div>
-        <!-- Body -->
-        <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
-          <p>Hi ${fullname},</p>
-          <p style="color: #F5F6F5;">Thanks for creating an account with us at Digital Figtop. Please click the button below to verify your account:</p>
-          <a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Confirm Email</a>
-          <p style="color: #F5F6F5;">If the button above doesn't work, please copy and paste this link into your browser:</p>
-          <p><a href="${verificationUrl}" style="color: #4A90E2; text-decoration: none;">${verificationUrl}</a></p>
-          <!-- Contact/Support Links in Body -->
-          <div style="margin: 20px 0; display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-              <span>Contact Support</span>
-            </a>
-            <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-              <span>Visit Website</span>
-            </a>
-          </div>
-        </div>
-        <!-- Footer -->
-        <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
-          <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
-          <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-              <span>Contact Support</span>
-            </a>
-            <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-              <span>Visit Website</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    `
-  };
+//   const mailOptions = {
+//     from: 'support@digital-topfigmairkets.com', // Update to match your domain
+//     to: email,
+//     subject: 'Verify Your Email - Digital Figtop',
+//     html: `
+//       <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
+//         <!-- Header -->
+//         <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
+//           <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
+//           <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Verify Your Email Account</h2>
+//         </div>
+//         <!-- Body -->
+//         <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
+//           <p>Hi ${fullname},</p>
+//           <p style="color: #F5F6F5;">Thanks for creating an account with us at Digital Figtop. Please click the button below to verify your account:</p>
+//           <a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Confirm Email</a>
+//           <p style="color: #F5F6F5;">If the button above doesn't work, please copy and paste this link into your browser:</p>
+//           <p><a href="${verificationUrl}" style="color: #4A90E2; text-decoration: none;">${verificationUrl}</a></p>
+//           <!-- Contact/Support Links in Body -->
+//           <div style="margin: 20px 0; display: flex; justify-content: center; gap: 20px;">
+//             <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
+//               <span>Contact Support</span>
+//             </a>
+//             <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
+//               <span>Visit Website</span>
+//             </a>
+//           </div>
+//         </div>
+//         <!-- Footer -->
+//         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
+//           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
+//           <div style="display: flex; justify-content: center; gap: 20px;">
+//             <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
+//               <span>Contact Support</span>
+//             </a>
+//             <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
+//               <span>Visit Website</span>
+//             </a>
+//           </div>
+//         </div>
+//       </div>
+//     `
+//   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log('Verification email sent to:', email);
-  } catch (error) {
-    console.error('Error sending verification email:', error);
-    throw error; // Re-throw to be caught in registerPage_post
-  }
-};
+//   try {
+//     await transporter.sendMail(mailOptions);
+//     console.log('Verification email sent to:', email);
+//   } catch (error) {
+//     console.error('Error sending verification email:', error);
+//     throw error; // Re-throw to be caught in registerPage_post
+//   }
+// };
 
 // Send welcome email after verification
-const sendWelcomeEmail = async (email, fullname, username, password, createdAt) => {
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-       user: 'digitaltopfigmairkets@gmail.com',
-      pass: 'jgscqjhzpsulnagz'
-    }
-  });
+// const sendWelcomeEmail = async (email, fullname, username, password, createdAt) => {
+//   const transporter = nodemailer.createTransport({
+//     host: 'smtp.gmail.com',
+//     port: 465,
+//     secure: true,
+//     auth: {
+//        user: 'digitaltopfigmairkets@gmail.com',
+//       pass: 'jgscqjhzpsulnagz'
+//     }
+//   });
 
-  const signInUrl = process.env.BASE_URL;
+//   const signInUrl = process.env.BASE_URL;
 
-  const mailOptions = {
-    from: 'support@digital-topfigmairkets.com',
-    to: email,
-    subject: 'Welcome to Digital Figtop',
-    html: `
-      <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
-        <!-- Header -->
-        <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
-          <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
-          <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Welcome, ${fullname}</h2>
-        </div>
-        <!-- Body -->
-        <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
-          <h3 style="color: #F5F6F5; font-size: 18px;">We are happy to have you join us</h3>
-          <p style="color: #F5F6F5;">Your account registration and email verification was successful. Welcome to Digital Figtop.</p>
-          <p style="color: #F5F6F5; font-weight: bold;">Below is your personal details. Do not disclose to anyone.</p>
-          <hr style="border: 1px solid #4A4A4A; margin: 20px 0;">
-          <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Username:</strong> ${username}</p>
-          <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Email:</strong> ${email}</p>
-          <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Password:</strong> ${password}</p>
-          <hr style="border: 1px solid #4A4A4A; margin: 20px 0;">
-          <a href="${signInUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Sign In</a>
-          <p style="color: #F5F6F5; font-size: 14px;">Account created on: ${new Date(createdAt).toLocaleDateString()}</p>
-        </div>
-        <!-- Footer -->
-        <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
-          <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
-          <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-              <span>Contact Support</span>
-            </a>
-            <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-              <span>Visit Website</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    `
-  };
+//   const mailOptions = {
+//     from: 'support@digital-topfigmairkets.com',
+//     to: email,
+//     subject: 'Welcome to Digital Figtop',
+//     html: `
+//       <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
+//         <!-- Header -->
+//         <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
+//           <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
+//           <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Welcome, ${fullname}</h2>
+//         </div>
+//         <!-- Body -->
+//         <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
+//           <h3 style="color: #F5F6F5; font-size: 18px;">We are happy to have you join us</h3>
+//           <p style="color: #F5F6F5;">Your account registration and email verification was successful. Welcome to Digital Figtop.</p>
+//           <p style="color: #F5F6F5; font-weight: bold;">Below is your personal details. Do not disclose to anyone.</p>
+//           <hr style="border: 1px solid #4A4A4A; margin: 20px 0;">
+//           <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Username:</strong> ${username}</p>
+//           <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Email:</strong> ${email}</p>
+//           <p style="color: #F5F6F5; text-align: left; margin: 10px 0;"><strong>Password:</strong> ${password}</p>
+//           <hr style="border: 1px solid #4A4A4A; margin: 20px 0;">
+//           <a href="${signInUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Sign In</a>
+//           <p style="color: #F5F6F5; font-size: 14px;">Account created on: ${new Date(createdAt).toLocaleDateString()}</p>
+//         </div>
+//         <!-- Footer -->
+//         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
+//           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
+//           <div style="display: flex; justify-content: center; gap: 20px;">
+//             <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
+//               <span>Contact Support</span>
+//             </a>
+//             <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+//               <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
+//               <span>Visit Website</span>
+//             </a>
+//           </div>
+//         </div>
+//       </div>
+//     `
+//   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log('Welcome email sent to:', email);
-  } catch (error) {
-    console.error('Error sending welcome email:', error);
-    throw error; // Re-throw to handle in verifyEmail
-  }
-};
+//   try {
+//     await transporter.sendMail(mailOptions);
+//     console.log('Welcome email sent to:', email);
+//   } catch (error) {
+//     console.error('Error sending welcome email:', error);
+//     throw error; // Re-throw to handle in verifyEmail
+//   }
+// };
 
 // Unified handleErrors function
 const handleErrors = (err) => {
@@ -299,10 +299,6 @@ module.exports.registerPage_post = async (req, res) => {
       throw Error('Invalid email format');
     }
 
-    // Generate verification token
-    const verificationToken = crypto.randomBytes(20).toString('hex');
-    const verificationTokenExpires = Date.now() + 3600000; // 1 hour from now
-
     const user = new User({
       fullname,
       username,
@@ -313,27 +309,18 @@ module.exports.registerPage_post = async (req, res) => {
       city,
       currency,
       password: password1,
-      verificationToken,
-      verificationTokenExpires,
-      address: address || 'None'
+      address: address || 'None',
     });
 
     const savedUser = await user.save();
     console.log('User saved:', savedUser);
 
-    try {
-      await sendVerificationEmail(email, fullname, verificationToken, savedUser._id);
-      console.log('Verification email sent to:', email);
-    } catch (emailError) {
-      // Delete the user if email sending fails
-      await User.findByIdAndDelete(savedUser._id);
-      console.log('User deleted due to email failure:', savedUser._id);
-      throw emailError;
-    }
+    // Create JWT token and set cookie
+    const token = createToken(savedUser._id);
+    res.cookie('jwt', token, { httpOnly: true, maxAge: maxAge * 1000 });
 
-    req.session.pendingUserId = savedUser._id;
-    req.flash('success', 'Registration successful! Please check your email to verify your account.');
-    res.status(201).json({ redirect: '/signup' });
+    req.flash('success', 'Registration successful!');
+    res.status(201).json({ redirect: '/dashboard' });
 
   } catch (err) {
     console.error('Registration error:', err);
@@ -343,62 +330,62 @@ module.exports.registerPage_post = async (req, res) => {
   }
 };
 
-module.exports.verifyEmail = async (req, res) => {
-  const { user, ver_code } = req.query;
+// module.exports.verifyEmail = async (req, res) => {
+//   const { user, ver_code } = req.query;
 
-  try {
-    const foundUser = await User.findById(user);
+//   try {
+//     const foundUser = await User.findById(user);
     
-    if (!foundUser) {
-      req.flash('error', 'Invalid verification link. Please create a new account.');
-      return res.redirect('/signup');
-    }
+//     if (!foundUser) {
+//       req.flash('error', 'Invalid verification link. Please create a new account.');
+//       return res.redirect('/signup');
+//     }
 
-    if (foundUser.isVerified) {
-      req.flash('success', 'Your account is already verified. Please login.');
-      return res.redirect('/signin');
-    }
+//     if (foundUser.isVerified) {
+//       req.flash('success', 'Your account is already verified. Please login.');
+//       return res.redirect('/signin');
+//     }
 
-    if (foundUser.verificationToken !== ver_code) {
-      req.flash('error', 'Invalid verification code. Please create a new account.');
-      return res.redirect('/signup');
-    }
+//     if (foundUser.verificationToken !== ver_code) {
+//       req.flash('error', 'Invalid verification code. Please create a new account.');
+//       return res.redirect('/signup');
+//     }
 
-    if (foundUser.verificationTokenExpires < Date.now()) {
-      req.flash('error', 'Verification link has expired. Please create a new account.');
-      return res.redirect('/signup');
-    }
+//     if (foundUser.verificationTokenExpires < Date.now()) {
+//       req.flash('error', 'Verification link has expired. Please create a new account.');
+//       return res.redirect('/signup');
+//     }
 
-    // Verify the user
-    foundUser.isVerified = true;
-    foundUser.verificationToken = null;
-    foundUser.verificationTokenExpires = null;
-    await foundUser.save();
+//     // Verify the user
+//     foundUser.isVerified = true;
+//     foundUser.verificationToken = null;
+//     foundUser.verificationTokenExpires = null;
+//     await foundUser.save();
 
-    // Send welcome email
-    try {
-      await sendWelcomeEmail(
-        foundUser.email,
-        foundUser.fullname,
-        foundUser.username,
-        foundUser.password, // Note: Sending plain text password (consider security implications)
-        foundUser.createdAt
-      );
-      console.log('Welcome email sent to:', foundUser.email);
-    } catch (emailError) {
-      console.error('Failed to send welcome email:', emailError);
-      // Continue with verification success even if welcome email fails
-    }
+//     // Send welcome email
+//     try {
+//       await sendWelcomeEmail(
+//         foundUser.email,
+//         foundUser.fullname,
+//         foundUser.username,
+//         foundUser.password, // Note: Sending plain text password (consider security implications)
+//         foundUser.createdAt
+//       );
+//       console.log('Welcome email sent to:', foundUser.email);
+//     } catch (emailError) {
+//       console.error('Failed to send welcome email:', emailError);
+//       // Continue with verification success even if welcome email fails
+//     }
 
-    req.flash('success', 'Account successfully verified! Please login.');
-    res.redirect('/signin');
+//     req.flash('success', 'Account successfully verified! Please login.');
+//     res.redirect('/signin');
 
-  } catch (err) {
-    console.error('Verification error:', err);
-    req.flash('error', 'An error occurred during verification. Please try again or create a new account.');
-    res.redirect('/signup');
-  }
-};
+//   } catch (err) {
+//     console.error('Verification error:', err);
+//     req.flash('error', 'An error occurred during verification. Please try again or create a new account.');
+//     res.redirect('/signup');
+//   }
+// };
 
 // Other routes remain unchanged
 module.exports.loginPage = (req, res) => {
