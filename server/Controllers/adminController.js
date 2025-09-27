@@ -9,6 +9,7 @@ const Signal = require("../Model/signal")
 const Livetrading = require("../Model/livetradingSchema")
 const stockTrade = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
+const Chat = require('../Model/Chat');
 const fs = require('fs');
 const validator = require('validator');
 const User = require('../Model/User');
@@ -499,6 +500,88 @@ module.exports.deletePage = async (req, res) => {
     res.redirect('/adminRoute');
   }
 };
+
+//******************************************/ start of admin all chart controller **************************************//
+
+module.exports.getAllChats = async (req, res) => {
+  try {
+    const chats = await Chat.find().populate('user');
+    res.render('allChats', { chats });
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect('/adminRoute');
+  }
+};
+
+module.exports.viewChat = async (req, res) => {
+  try {
+    const chat = await Chat.findById(req.params.id).populate('user');
+    if (!chat) {
+      req.flash('error', 'Chat not found');
+      return res.redirect('/all-chats');
+    }
+    res.render('viewChat', { chat });
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect('/all-chats');
+  }
+};
+
+module.exports.respondChat = async (req, res) => {
+  try {
+    const { content } = req.body;
+    let imageUrl = null;
+
+    if (req.file) {
+      const result = await cloudinary.uploader.upload(req.file.path);
+      imageUrl = result.secure_url;
+    }
+
+    const chat = await Chat.findById(req.params.id);
+    if (!chat) {
+      req.flash('error', 'Chat not found');
+      return res.redirect('/all-chats');
+    }
+
+    const message = {
+      sender: 'admin',
+      content,
+      image: imageUrl,
+      timestamp: new Date(),
+    };
+
+    chat.messages.push(message);
+    await chat.save();
+
+    // Emit message via Socket.IO
+    req.app.get('io').to(chat.user.toString()).emit('newMessage', message);
+    req.app.get('io').to('admin').emit('newMessage', { userId: chat.user, message });
+
+    req.flash('success', 'Response sent');
+    res.redirect(`/chat/${req.params.id}`);
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect(`/chat/${req.params.id}`);
+  }
+};
+
+module.exports.deleteChat = async (req, res) => {
+  try {
+    await Chat.findByIdAndDelete(req.params.id);
+    req.flash('success', 'Chat deleted');
+    res.redirect('/all-chats');
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect('/all-chats');
+  }
+};
+
+
+// **************************************** end of admin all chart controller *********************************************//
 
 
 // module.exports.generateOTP = async (req, res) => {

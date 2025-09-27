@@ -12,6 +12,7 @@ const Signal = require("../Model/signal")
 const Livetrading = require("../Model/livetradingSchema")
 const stockTrade   = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
+const Chat = require('../Model/Chat');
 const jwt = require('jsonwebtoken');
 // const nodemailer = require('nodemailer');
 // const crypto = require('crypto');
@@ -424,6 +425,66 @@ module.exports.loginAdmin = (req, res) => {
 module.exports.dashboardPage = (req, res) => {
   res.render('dashboard');
 };
+
+// ********************************start of chat controller *******************************************//
+
+module.exports.chatPage = async (req, res) => {
+  try {
+    const user = res.locals.user;
+    if (!user) {
+      return res.redirect('/signin');
+    }
+    const chat = await Chat.findOne({ user: user._id }).populate('user');
+    res.render('chat', { user, chat: chat || { messages: [] } });
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect('back');
+  }
+};
+
+module.exports.chatPage_post = async (req, res) => {
+  try {
+    const user = res.locals.user;
+    if (!user) {
+      return res.redirect('/signin');
+    }
+    const { content } = req.body;
+    let imageUrl = null;
+
+    if (req.file) {
+      const result = await cloudinary.uploader.upload(req.file.path);
+      imageUrl = result.secure_url;
+    }
+
+    let chat = await Chat.findOne({ user: user._id });
+    if (!chat) {
+      chat = new Chat({ user: user._id, messages: [] });
+    }
+
+    const message = {
+      sender: 'user',
+      content,
+      image: imageUrl,
+      timestamp: new Date(),
+    };
+
+    chat.messages.push(message);
+    await chat.save();
+
+    // Emit message via Socket.IO
+    req.app.get('io').to(user._id.toString()).emit('newMessage', message);
+    req.app.get('io').to('admin').emit('newMessage', { userId: user._id, message });
+
+    res.redirect('/chat');
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Something went wrong!');
+    res.redirect('back');
+  }
+};
+
+// *********************************** end of chat controller **************************************//
 
 module.exports.verifyPage = async (req, res) => {
     try {
