@@ -902,26 +902,28 @@
 
 
       <!-- Chat List Content -->
-    <div class="chat-list">
-      <h2>All Chats</h2>
-      <% if (messages.success) { %>
-        <div class="alert alert-success"><%= messages.success %></div>
-      <% } %>
-      <% if (messages.error) { %>
-        <div class="alert alert-danger"><%= messages.error %></div>
-      <% } %>
-      <% chats.forEach(chat => { %>
-        <div class="chat-item">
-          <p>User: <%= chat.user.fullname %> (<%= chat.user.email %>)</p>
-          <p>Last Message: <%= chat.messages[chat.messages.length - 1]?.content || 'No messages' %></p>
-          <a href="/chat/<%= chat._id %>">View Chat</a>
-          <form action="/chat-delete/<%= chat._id %>" method="POST" style="display:inline;">
-            <input type="hidden" name="_method" value="DELETE">
-            <button type="submit" class="delete-btn">Delete</button>
-          </form>
-        </div>
-      <% }) %>
+   
+      <!-- Chat List Content -->
+<div class="chat-list">
+  <h2>All Chats</h2>
+  <% if (messages.success) { %>
+    <div class="alert alert-success"><%= messages.success %></div>
+  <% } %>
+  <% if (messages.error) { %>
+    <div class="alert alert-danger"><%= messages.error %></div>
+  <% } %>
+  <% chats.forEach(chat => { %>
+    <div class="chat-item">
+      <p>User: <%= chat.user ? chat.user.fullname + ' (' + chat.user.email + ')' : 'Unknown User' %></p>
+      <p>Last Message: <%= chat.messages[chat.messages.length - 1]?.content || 'No messages' %></p>
+      <a href="/chat/<%= chat._id %>">View Chat</a>
+      <form action="/chat-delete/<%= chat._id %>" method="POST" style="display:inline;">
+        <input type="hidden" name="_method" value="DELETE">
+        <button type="submit" class="delete-btn">Delete</button>
+      </form>
     </div>
+  <% }) %>
+</div>
 
 
 

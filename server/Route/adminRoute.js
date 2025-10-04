@@ -98,6 +98,6 @@ router.post('/stocktrades-delete/:id', adminController.deleteStockTrade);
 router.get('/all-chats', adminController.getAllChats);
 router.get('/chat/:id', adminController.viewChat);
 router.post('/chat/:id', upload.single('chatImage'), adminController.respondChat);
-router.delete('/chat-delete/:id', adminController.deleteChat);
+router.post('/chat-delete/:id', adminController.deleteChat);
 
 module.exports = router;
