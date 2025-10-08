@@ -20,6 +20,10 @@ const validator = require('validator');
 const fs = require('fs');
 const fsPromises = require('fs').promises;
 const cloudinary = require('cloudinary').v2;
+const Notification = require('../Model/Notification'); // New import
+// const PushSubscription = require('../Model/PushSubscription'); // New
+// const webpush = require('web-push'); // New
+
 
 
 // Configure Cloudinary (add your credentials in .env)
@@ -422,8 +426,42 @@ module.exports.loginAdmin = (req, res) => {
   res.render('loginAdmin');
 };
 
+// New: Function to send push notification
+// async function sendPushNotification(userId, notification) {
+//   try {
+//     const subscriptions = await PushSubscription.find({ user: userId });
+//     if (subscriptions.length === 0) {
+//       console.log('No push subscriptions found for user:', userId);
+//       return;
+//     }
+
+//     const payload = JSON.stringify({
+//       title: notification.title,
+//       body: notification.message,
+//       icon: '/images/logo.svg', // Adjust path as needed
+//       badge: '/images/badge.png', // Adjust path as needed
+//       data: { notificationId: notification._id }
+//     });
+
+//     const promises = subscriptions.map(sub => 
+//       webpush.sendNotification(sub, payload).catch(error => {
+//         console.error('Error sending push to subscription:', error);
+//         // Optionally delete invalid subscription
+//         if (error.statusCode === 410 || error.statusCode === 404) {
+//           return PushSubscription.deleteOne({ _id: sub._id });
+//         }
+//       })
+//     );
+
+//     await Promise.all(promises);
+//     console.log('Push notifications sent for notification:', notification._id);
+//   } catch (error) {
+//     console.error('Error in sendPushNotification:', error);
+//   }
+// }
+
 module.exports.dashboardPage = (req, res) => {
-  res.render('dashboard');
+  res.render('dashboard',{ vapidPublicKey: process.env.VAPID_PUBLIC_KEY });
 };
 
 // ********************************start of chat controller *******************************************//
@@ -497,7 +535,6 @@ module.exports.verifyPage = async (req, res) => {
         res.status(500).send('Server error');
     }
 };
-
 
 
 module.exports.verifyPage_post = async (req, res) => {
@@ -593,6 +630,30 @@ module.exports.verifyPage_post = async (req, res) => {
         user.kycVerified = true;
         await user.save();
 
+        // New: Create verification notification for user
+        const verificationNotification = new Notification({
+          user: user._id,
+          title: 'Verification Submitted',
+          message: 'Your KYC verification has been submitted successfully.',
+          type: 'verification_created'
+        });
+        await verificationNotification.save();
+
+        // New: Send push notification
+        // await sendPushNotification(user._id, verificationNotification);
+
+        req.io.to(`notifications_${user._id}`).emit('newNotification', verificationNotification);
+
+        // New: Notify admin of new verification
+        const adminNotification = new Notification({
+          user: null, // Admin notification, user null
+          title: 'New Verification Request',
+          message: `New verification from ${user.fullname}`,
+          type: 'verification_created'
+        });
+        await adminNotification.save();
+        req.io.to('admin').emit('newNotification', adminNotification);
+
         res.status(200).json({ message: 'Verification submitted successfully' });
     } catch (error) {
         console.error('Error in verifyPage_post:', error);
@@ -606,6 +667,7 @@ module.exports.verifyPage_post = async (req, res) => {
         res.status(500).json({ error: 'Server error: ' + error.message });
     }
 };
+
 
 
 module.exports.depositPage = async (req, res) => {
@@ -700,6 +762,30 @@ module.exports.paymentPage_post = async (req, res) => {
         user.deposits.push(deposit._id);
         await user.save();
 
+        // New: Create deposit notification for user
+        const depositNotification = new Notification({
+          user: user._id,
+          title: 'Deposit Submitted',
+          message: `Your deposit of ${amount} ${type} has been submitted.`,
+          type: 'deposit_created'
+        });
+        await depositNotification.save();
+
+        // New: Send push notification
+        // await sendPushNotification(user._id, depositNotification);
+
+        req.io.to(`notifications_${user._id}`).emit('newNotification', depositNotification);
+
+        // New: Notify admin of new deposit
+        const adminNotification = new Notification({
+          user: null,
+          title: 'New Deposit Request',
+          message: `New deposit from ${user.fullname} for ${amount} ${type}`,
+          type: 'deposit_created'
+        });
+        await adminNotification.save();
+        req.io.to('admin').emit('newNotification', adminNotification);
+
         // Clear session data
         req.session.deposit = null;
 
@@ -709,7 +795,7 @@ module.exports.paymentPage_post = async (req, res) => {
         console.error(error);
         res.status(500).json({ error: 'Error submitting deposit' });
     }
-};
+}
 
 
 
@@ -811,6 +897,30 @@ module.exports.withdrawPage_post = async (req, res) => {
         user.withdraws.push(withdrawal._id);
         await user.save();
 
+        // New: Create withdrawal notification for user
+        const withdrawalNotification = new Notification({
+          user: user._id,
+          title: 'Withdrawal Submitted',
+          message: `Your withdrawal of ${amount} ${withdrawalmethod} has been submitted.`,
+          type: 'withdrawal_created'
+        });
+        await withdrawalNotification.save();
+
+        // New: Send push notification
+        // await sendPushNotification(user._id, withdrawalNotification);
+
+        req.io.to(`notifications_${user._id}`).emit('newNotification', withdrawalNotification);
+
+        // New: Notify admin of new withdrawal
+        const adminNotification = new Notification({
+          user: null,
+          title: 'New Withdrawal Request',
+          message: `New withdrawal from ${user.fullname} for ${amount} ${withdrawalmethod}`,
+          type: 'withdrawal_created'
+        });
+        await adminNotification.save();
+        req.io.to('admin').emit('newNotification', adminNotification);
+
         // Success response
         req.flash('success', 'Withdrawal request submitted successfully');
         res.redirect(`/transactions/${id}`); // Fixed redirect URL
@@ -825,6 +935,7 @@ module.exports.withdrawPage_post = async (req, res) => {
         res.redirect('/withdraw');
     }
 };
+
 
 
 
@@ -973,7 +1084,6 @@ module.exports.upgradePage = async (req, res) => {
     }3
 };
 
-
 module.exports.upgradePage_post = async (req, res) => {
     try {
         const id = req.params.id;
@@ -1028,6 +1138,30 @@ module.exports.upgradePage_post = async (req, res) => {
         // Link upgrade to user
         user.upgrades.push(upgrade._id);
         await user.save();
+
+        // New: Create upgrade notification for user
+        const upgradeNotification = new Notification({
+          user: user._id,
+          title: 'Upgrade Request Submitted',
+          message: `Your upgrade request for ${amount} has been submitted.`,
+          type: 'upgrade_created'
+        });
+        await upgradeNotification.save();
+
+        // New: Send push notification
+        // await sendPushNotification(user._id, upgradeNotification);
+
+        req.io.to(`notifications_${user._id}`).emit('newNotification', upgradeNotification);
+
+        // New: Notify admin of new upgrade
+        const adminNotification = new Notification({
+          user: null,
+          title: 'New Upgrade Request',
+          message: `New upgrade from ${user.fullname} for ${amount}`,
+          type: 'upgrade_created'
+        });
+        await adminNotification.save();
+        req.io.to('admin').emit('newNotification', adminNotification);
 
         res.status(200).json({ message: 'Upgrade request submitted successfully' });
     } catch (error) {
@@ -1186,7 +1320,7 @@ module.exports.ongoingsCopyTrades = async (req, res) => {
 
 module.exports.signaltPage = async (req, res) => {
     try {
-        const wallet = await Wallet.findOne(); // Adjust query based on your Wallet model logic
+        const wallet = await Wallet.findOne();
         res.render("signal", { wallet });
     } catch (error) {
         console.error('Error in signaltPage:', error);
@@ -1258,6 +1392,30 @@ module.exports.signaltPage_post = async (req, res) => {
         user.signals.push(signal._id);
         await user.save();
 
+        // New: Create signal notification for user
+        const signalNotification = new Notification({
+          user: user._id,
+          title: 'Signal Request Submitted',
+          message: `Your signal package request for ${amount} has been submitted.`,
+          type: 'signal_created'
+        });
+        await signalNotification.save();
+
+        // New: Send push notification
+        // await sendPushNotification(user._id, signalNotification);
+
+        req.io.to(`notifications_${user._id}`).emit('newNotification', signalNotification);
+
+        // New: Notify admin of new signal
+        const adminNotification = new Notification({
+          user: null,
+          title: 'New Signal Request',
+          message: `New signal from ${user.fullname} for ${amount}`,
+          type: 'signal_created'
+        });
+        await adminNotification.save();
+        req.io.to('admin').emit('newNotification', adminNotification);
+
         // Respond with success message for SweetAlert
         res.status(200).json({ message: 'Signal request submitted successfully', type: 'success' });
     } catch (error) {
@@ -1273,6 +1431,54 @@ module.exports.signaltPage_post = async (req, res) => {
         res.status(500).json({ error: 'Failed to submit signal request', type: 'error' });
     }
 };
+
+// / New: Controller for notifications page (renders modal content or API)
+module.exports.notificationsPage = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    const notifications = await Notification.find({ user: req.params.id }).sort({ createdAt: -1 }).populate('user');
+    res.render('notifications', { notifications, user });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
+// New: Save push subscription
+// module.exports.savePushSubscription = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+//     const subscription = req.body.subscription;
+
+//     // Validate user
+//     const user = await User.findById(id);
+//     if (!user) {
+//       return res.status(404).json({ error: 'User not found' });
+//     }
+
+//     // Delete existing subscriptions
+//     await PushSubscription.deleteMany({ user: id });
+
+//     // Save new subscription
+//     const newSub = new PushSubscription({
+//       user: id,
+//       endpoint: subscription.endpoint,
+//       keys: {
+//         p256dh: subscription.keys.p256dh,
+//         auth: subscription.keys.auth
+//       }
+//     });
+//     await newSub.save();
+
+//     res.status(201).json({ message: 'Subscription saved successfully' });
+//   } catch (error) {
+//     console.error('Error saving push subscription:', error);
+//     res.status(500).json({ error: 'Failed to save subscription' });
+//   }
+// };
 
 module.exports.tradingPage = async (req, res) => {
   try {

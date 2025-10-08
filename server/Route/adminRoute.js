@@ -100,4 +100,8 @@ router.get('/chat/:id', adminController.viewChat);
 router.post('/chat/:id', upload.single('chatImage'), adminController.respondChat);
 router.post('/chat-delete/:id', adminController.deleteChat);
 
+// New: Routes for notifications
+router.get('/notifications', adminController.notificationsPage);
+router.post('/send-custom-notification/:userId', adminController.sendCustomNotification);
+
 module.exports = router;

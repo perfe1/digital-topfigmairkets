@@ -71,4 +71,10 @@ router.get('/transactions/:id', userController.transactionsPage);
 router.get('/chat', userController.chatPage);
 router.post('/chat/:id', upload.single('chatImage'), userController.chatPage_post);
 
+// New: Route for loading notifications
+router.get('/notifications/:id', userController.notificationsPage);
+
+// New: Route for saving push subscription
+// router.post('/subscribe-push/:id', userController.savePushSubscription);
+
 module.exports = router;

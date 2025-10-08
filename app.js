@@ -1,3 +1,4 @@
+// Fixed app.js (added middleware to pass io to req)
 const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
@@ -9,6 +10,7 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const cors = require('cors');
 const path = require('path');
+// const webpush = require('web-push'); // New: web-push library
 const { requireAuth, checkUser } = require('./server/authMiddleware/authMiddleware');
 // const cloudinary = require('cloudinary').v2;
 
@@ -22,6 +24,17 @@ const io = socketIo(server, {
 });
 
 const PORT = process.env.PORT || 6500;
+
+// New: VAPID Keys setup (generate once and add to .env)
+// const vapidKeys = {
+//   publicKey: process.env.VAPID_PUBLIC_KEY,
+//   privateKey: process.env.VAPID_PRIVATE_KEY,
+// };
+// webpush.setVapidDetails(
+//   'mailto:digitaltopfigmairkets@gmail.com', // Replace with your email
+//   vapidKeys.publicKey,
+//   vapidKeys.privateKey
+// );
 
 // Cloudinary configuration
 // cloudinary.config({
@@ -62,6 +75,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// New: Middleware to pass io to req to avoid circular dependency
+app.use((req, res, next) => {
+  req.io = req.app.get('io');
+  next();
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
@@ -75,9 +94,13 @@ app.use((req, res, next) => {
   next();
 });
 
+// Store io in app for use in controllers
+app.set('io', io);
+
 // Socket.IO logic
 const Chat = require('./server/Model/Chat');
 const User = require('./server/Model/User');
+const Notification = require('./server/Model/Notification'); // New import
 
 io.on('connection', (socket) => {
   console.log('New client connected:', socket.id);
@@ -115,6 +138,16 @@ io.on('connection', (socket) => {
 
       // Emit to admin (assuming admin is in a room called 'admin')
       io.to('admin').emit('newMessage', { userId, message });
+
+      // New: Notify admin of new chat message
+      const adminNotification = new Notification({
+        user: null, // For admin, user is null or use a special admin ID
+        title: 'New Chat Message',
+        message: `New message from user ${userId}`,
+        type: 'chat_message'
+      });
+      await adminNotification.save();
+      io.to('admin').emit('newNotification', adminNotification);
     } catch (err) {
       console.error(err);
     }
@@ -152,6 +185,25 @@ io.on('connection', (socket) => {
     }
   });
 
+  // New: Join notifications room
+  socket.on('joinNotifications', async ({ userId }) => {
+    socket.join(`notifications_${userId}`);
+    console.log(`User ${userId} joined notifications`);
+
+    // Load unread notifications
+    const notifications = await Notification.find({ user: userId, isRead: false }).sort({ createdAt: -1 });
+    socket.emit('loadNotifications', notifications);
+  });
+
+  // New: Mark notification as read
+  socket.on('markRead', async ({ notificationId, userId }) => {
+    await Notification.findByIdAndUpdate(notificationId, { isRead: true });
+    // Update count for user
+    const unreadCount = await Notification.countDocuments({ user: userId, isRead: false });
+    io.to(`notifications_${userId}`).emit('updateNotificationCount', unreadCount);
+  });
+
+  // New: Receive new notification
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });

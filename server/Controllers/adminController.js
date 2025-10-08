@@ -15,6 +15,7 @@ const validator = require('validator');
 const User = require('../Model/User');
 const cloudinary = require('cloudinary').v2;
 const nodemailer = require("nodemailer")
+const Notification = require('../Model/Notification'); // New import
 
 console.log('Cloudinary Config:', {
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -356,6 +357,8 @@ module.exports.editUser_post = async (req, res) => {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
+    const originalUser = await User.findById(id); // Get original for comparison
+
     const updateData = {
       fullname,
       username,
@@ -392,12 +395,55 @@ module.exports.editUser_post = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    // New: Check for changes and notify user
+    if (originalUser.available !== user.available) {
+      const balanceNotif = new Notification({
+        user: id,
+        title: 'Balance Updated',
+        message: `Your available balance has been updated to ${user.available}.`,
+        type: 'balance_update'
+      });
+      await balanceNotif.save();
+      req.io.to(`notifications_${id}`).emit('newNotification', balanceNotif);
+    }
+    if (originalUser.totalEarning !== user.totalEarning) {
+      const earningNotif = new Notification({
+        user: id,
+        title: 'Earnings Updated',
+        message: `Your total earnings have been updated to ${user.totalEarning}.`,
+        type: 'earning_update'
+      });
+      await earningNotif.save();
+      req.io.to(`notifications_${id}`).emit('newNotification', earningNotif);
+    }
+    if (originalUser.totalWidthdraw !== user.totalWidthdraw) {
+      const withdrawNotif = new Notification({
+        user: id,
+        title: 'Withdrawal Total Updated',
+        message: `Your total withdrawals have been updated to ${user.totalWidthdraw}.`,
+        type: 'withdrawal_update'
+      });
+      await withdrawNotif.save();
+      req.io.to(`notifications_${id}`).emit('newNotification', withdrawNotif);
+    }
+    if (originalUser.verifiedStatus !== user.verifiedStatus) {
+      const verifyNotif = new Notification({
+        user: id,
+        title: 'Verification Status Updated',
+        message: `Your verification status is now ${user.verifiedStatus}.`,
+        type: 'verification_update'
+      });
+      await verifyNotif.save();
+      req.io.to(`notifications_${id}`).emit('newNotification', verifyNotif);
+    }
+
     return res.status(200).json({ message: 'User updated successfully', redirect: `/viewUser/${id}` });
   } catch (error) {
     console.error('Error in editUser_post:', error);
     return res.status(500).json({ error: 'Failed to update user' });
   }
 };
+
 // Render search results page
 module.exports.searchUsersPage = async (req, res) => {
   try {
@@ -559,6 +605,16 @@ module.exports.respondChat = async (req, res) => {
     req.app.get('io').to(chat.user.toString()).emit('newMessage', message);
     req.app.get('io').to('admin').emit('newMessage', { userId: chat.user, message });
 
+    // New: Notify user of admin response
+    const responseNotif = new Notification({
+      user: chat.user,
+      title: 'New Admin Response',
+      message: 'You have a new response in your chat.',
+      type: 'chat_message'
+    });
+    await responseNotif.save();
+    req.io.to(`notifications_${chat.user}`).emit('newNotification', responseNotif);
+
     req.flash('success', 'Response sent');
     res.redirect(`/chat/${req.params.id}`);
   } catch (err) {
@@ -567,6 +623,7 @@ module.exports.respondChat = async (req, res) => {
     res.redirect(`/chat/${req.params.id}`);
   }
 };
+
 
 module.exports.deleteChat = async (req, res) => {
   try {
@@ -577,6 +634,46 @@ module.exports.deleteChat = async (req, res) => {
     console.error(err);
     req.flash('error', 'Something went wrong!');
     res.redirect('/all-chats');
+  }
+};
+
+// New: Admin notifications page
+module.exports.notificationsPage = async (req, res) => {
+  try {
+    const notifications = await Notification.find({ user: null }).sort({ createdAt: -1 }); // Admin notifications (user: null)
+    res.render('adminNotifications', { notifications });
+  } catch (error) {
+    console.error(error);
+    req.flash('error', 'Error loading notifications');
+    res.redirect('/adminRoute');
+  }
+};
+
+// New: Send custom notification to user
+module.exports.sendCustomNotification = async (req, res) => {
+  try {
+    const { title, message } = req.body;
+    const userId = req.params.userId;
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const customNotif = new Notification({
+      user: userId,
+      title,
+      message,
+      type: 'custom'
+    });
+    await customNotif.save();
+    req.io.to(`notifications_${userId}`).emit('newNotification', customNotif);
+
+    req.flash('success', 'Custom notification sent successfully');
+    res.redirect(`/viewUser/${userId}`);
+  } catch (error) {
+    console.error(error);
+    req.flash('error', 'Failed to send notification');
+    res.redirect('back');
   }
 };
 
@@ -638,7 +735,22 @@ exports.editDepositPage = async (req, res) => {
 module.exports.updateDeposit = async (req, res) => {
     try {
         const { type, amount, narration, status } = req.body;
+        const originalDeposit = await Deposit.findById(req.params.id);
         await Deposit.findByIdAndUpdate(req.params.id, { type, amount, narration, status });
+
+        // New: If status changed, notify user
+        if (originalDeposit.status !== status) {
+          const user = await User.findById(originalDeposit.owner);
+          const depositNotif = new Notification({
+            user: originalDeposit.owner,
+            title: 'Deposit Status Updated',
+            message: `Your deposit of ${amount} ${type} is now ${status}.`,
+            type: 'deposit_created' // Reuse type or new
+          });
+          await depositNotif.save();
+          req.io.to(`notifications_${originalDeposit.owner}`).emit('newNotification', depositNotif);
+        }
+
         req.flash('success', 'Deposit updated successfully');
         res.redirect('/allFunding');
     } catch (error) {
@@ -787,6 +899,18 @@ module.exports.editWithdrawal = async (req, res) => {
         await withdrawal.save();
         console.log('Withdrawal saved:', withdrawal); // Debug log
 
+        // New: If status changed, notify user
+        if (originalStatus !== status) {
+          const withdrawalNotif = new Notification({
+            user: withdrawal.owner,
+            title: 'Withdrawal Status Updated',
+            message: `Your withdrawal of ${amount} ${withdrawal.type} is now ${status}.`,
+            type: 'withdrawal_created' // Reuse
+          });
+          await withdrawalNotif.save();
+          io.to(`notifications_${withdrawal.owner}`).emit('newNotification', withdrawalNotif);
+        }
+
         // Handle refund logic for rejected status or amount change
         if (status === 'rejected' && originalStatus !== 'rejected') {
             const user = await User.findById(withdrawal.owner);
@@ -797,6 +921,17 @@ module.exports.editWithdrawal = async (req, res) => {
             }
             user.available = (parseFloat(user.available) + parseFloat(withdrawal.amount)).toFixed(2);
             await user.save();
+
+            // New: Notify user of refund
+            const refundNotif = new Notification({
+              user: withdrawal.owner,
+              title: 'Withdrawal Rejected - Refunded',
+              message: `Your withdrawal was rejected and amount refunded to balance.`,
+              type: 'withdrawal_update'
+            });
+            await refundNotif.save();
+            req.io.to(`notifications_${withdrawal.owner}`).emit('newNotification', refundNotif);
+
             console.log('User balance updated (rejected):', user.available); // Debug log
         } else if (status !== 'rejected' && originalStatus === 'rejected') {
             const user = await User.findById(withdrawal.owner);
@@ -812,6 +947,17 @@ module.exports.editWithdrawal = async (req, res) => {
             }
             user.available = (parseFloat(user.available) - parseFloat(withdrawal.amount)).toFixed(2);
             await user.save();
+
+            // New: Notify user of status revert
+            const revertNotif = new Notification({
+              user: withdrawal.owner,
+              title: 'Withdrawal Status Reverted',
+              message: `Your withdrawal status has been updated from rejected.`,
+              type: 'withdrawal_update'
+            });
+            await revertNotif.save();
+            req.io.to(`notifications_${withdrawal.owner}`).emit('newNotification', revertNotif);
+
             console.log('User balance updated (revert rejection):', user.available); // Debug log
         } else if (status === 'rejected' && originalAmount !== withdrawal.amount) {
             const user = await User.findById(withdrawal.owner);
@@ -822,6 +968,17 @@ module.exports.editWithdrawal = async (req, res) => {
             }
             user.available = (parseFloat(user.available) - parseFloat(originalAmount) + parseFloat(withdrawal.amount)).toFixed(2);
             await user.save();
+
+            // New: Notify user of amount change
+            const amountNotif = new Notification({
+              user: withdrawal.owner,
+              title: 'Withdrawal Amount Updated',
+              message: `Your withdrawal amount has been adjusted to ${withdrawal.amount}.`,
+              type: 'withdrawal_update'
+            });
+            await amountNotif.save();
+            req.io.to(`notifications_${withdrawal.owner}`).emit('newNotification', amountNotif);
+
             console.log('User balance updated (amount change):', user.available); // Debug log
         }
 
