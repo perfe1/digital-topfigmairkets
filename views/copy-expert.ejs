@@ -1,7 +1,9 @@
+html
+
 <!DOCTYPE html>
 <html>
 <head>
-		<title>Dashboard</title>
+        <title>Dashboard</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -270,8 +272,6 @@
 .apexcharts-xaxistooltip-top.dark:before {
   border-top-color: rgba(0, 0, 0, 0.5);
 }
-
-
 .apexcharts-xaxistooltip.active {
   opacity: 1;
   transition: 0.15s ease all;
@@ -417,8 +417,6 @@
   color: #6E8192;
   text-align: center;
 }
-
-
 .apexcharts-zoom-icon svg,
 .apexcharts-zoom-in-icon svg,
 .apexcharts-zoom-out-icon svg,
@@ -719,8 +717,6 @@
     </script>
 
 </head>
-
-
 <body style="background-color:black;" class="">
    
 
@@ -889,6 +885,13 @@
                         </div>
                     </div>
                 </div></li>
+                <!-- New: Notification Icon with Badge -->
+                <li class="line-height position-relative">
+                  <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center" id="notificationToggle">
+                    <i class="bi bi-bell" style="color: #fff; font-size: 1.5rem;"></i>
+                    <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">0</span>
+                  </a>
+                </li>
             </ul>
         </div></nav>
     </div>
@@ -997,12 +1000,24 @@
     </div>
   <!-- end tag -->
 
+<!-- New: Notification Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background-color: #171717; color: #fff;">
+      <div class="modal-header" style="border-bottom: 1px solid #333;">
+        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="notificationList">
+        <!-- Notifications loaded here -->
+      </div>
+    </div>
+  </div>
+</div>
+
 </section>
-
-
-
-
-
     <!-- Consolidated and Corrected Script Tags -->
     <script src="https://unpkg.com/akar-icons-fonts"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
@@ -1205,12 +1220,91 @@
       // Remove real-time profit update (not needed for admin-created trades)
       // setInterval(updateProfitDisplay, 3000); // Commented out
     });
+
+    // New: Notification System
+    document.addEventListener('DOMContentLoaded', () => {
+      const userId = '<%= user._id %>';
+      const socket = io();
+
+      // Join notifications room
+      socket.emit('joinNotifications', { userId });
+
+      // Load initial notifications
+      fetch(`/notifications/${userId}`)
+        .then(response => response.text())
+        .then(html => {
+          document.getElementById('notificationList').innerHTML = html;
+        });
+
+      // Update badge count
+      socket.on('updateNotificationCount', (count) => {
+        const badge = document.getElementById('notificationBadge');
+        badge.textContent = count;
+        badge.style.display = count > 0 ? 'block' : 'none';
+      });
+
+      // Receive new notification and show popup
+      socket.on('newNotification', (notification) => {
+        // Show popup with SweetAlert
+        Swal.fire({
+          icon: 'info',
+          title: notification.title,
+          text: notification.message,
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 5000,
+          timerProgressBar: true,
+          background: '#171717',
+          color: '#fff'
+        });
+
+        // Add to modal list
+        const listItem = document.createElement('div');
+        listItem.className = 'notification-item p-3 border-bottom';
+        listItem.innerHTML = `
+          <h6>${notification.title}</h6>
+          <p>${notification.message}</p>
+          <small class="text-muted">${new Date(notification.createdAt).toLocaleString()}</small>
+          <button class="btn btn-sm btn-primary float-end mark-read" data-id="${notification._id}">Mark as Read</button>
+        `;
+        document.getElementById('notificationList').prepend(listItem);
+
+        // Update count
+        const currentCount = parseInt(document.getElementById('notificationBadge').textContent) || 0;
+        document.getElementById('notificationBadge').textContent = currentCount + 1;
+        document.getElementById('notificationBadge').style.display = 'block';
+      });
+
+      // Toggle modal
+      document.getElementById('notificationToggle').addEventListener('click', (e) => {
+        e.preventDefault();
+        $('#notificationModal').modal('show');
+      });
+
+      // Mark as read
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('mark-read')) {
+          const notificationId = e.target.dataset.id;
+          socket.emit('markRead', { notificationId, userId });
+          e.target.closest('.notification-item').remove();
+          const currentCount = parseInt(document.getElementById('notificationBadge').textContent) || 0;
+          document.getElementById('notificationBadge').textContent = currentCount - 1;
+          if (document.getElementById('notificationBadge').textContent <= 0) {
+            document.getElementById('notificationBadge').style.display = 'none';
+          }
+        }
+      });
+    });
   </script>
     <!-- Footer and Other Elements (unchanged) -->
     <!-- <footer class="iq-footer" style="background-color:#171717; color:#fff;">...</footer> -->
     <svg id="SvgjsSvg1001" width="2" height="0" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svgjs="http://svgjs.com/svgjs" style="overflow: hidden; top: -100%; left: -100%; position: absolute; opacity: 0;"><defs id="SvgjsDefs1002"></defs><polyline id="SvgjsPolyline1003" points="0,0"></polyline><path id="SvgjsPath1004" d="M0 0 "></path></svg>
     <iframe id="chat-application-iframe" title="Smartsupp" aria-hidden="true" style="display: block; position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; opacity: 0; border: none; z-index: -1; pointer-events: none;"></iframe>
     <div id="smartsupp-widget-container">...</div>
+
+<!-- Socket.IO Client Script -->
+<script src="/socket.io/socket.io.js"></script>
 </body>
 </html>
 
