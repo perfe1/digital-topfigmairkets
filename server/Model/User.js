@@ -237,7 +237,7 @@ userSchema.statics.login = async function (email, password) {
   }
  
   if (user.isSuspended) {
-    throw Error('Your account is suspended. If you believe this is a mistake, please contact support at support@digital-topfigmarkets.com.');
+    throw Error('Your account is suspended. If you believe this is a mistake, please contact support at support@digital-topfigmairkets.com.');
   }
   // Direct string comparison for passwords
   if (password !== user.password) {

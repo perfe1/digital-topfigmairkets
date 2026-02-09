@@ -19,7 +19,7 @@ router.get("/signup", indexController.registerPage)
 
 router.post("/signup", indexController.registerPage_post)
 
-// router.get('/verify-email', indexController.verifyEmail);
+router.get('/verify-email', indexController.verifyEmail);
 
 router.get("/signin", indexController.loginPage)
 
