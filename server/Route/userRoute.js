@@ -59,8 +59,40 @@ router.post('/trading-live/:id', userController.trading_post);
 router.post('/trading-live-close/:id', userController.closeTrade);
 
 // *********** LATEST UPGRADE ROUTES *******************
-router.get('/stock-etf-portfolio', userController.stockEtfPortfolioPage);
-router.post('/stock-etf-invest', userController.stockEtfInvestPost);
+/*
+=========================================
+STOCK & ETF PORTFOLIO
+=========================================
+*/
+
+router.get(
+    "/stock-etf-portfolio",
+    userController.stockEtfPortfolioPage
+);
+
+
+/*
+=========================================
+LIVE STOCK PRICE API
+=========================================
+*/
+
+router.get(
+    "/stock-price/:symbol",
+    userController.stockPrice
+);
+
+
+/*
+=========================================
+CREATE INVESTMENT
+=========================================
+*/
+
+router.post(
+    "/stock-etf-invest",
+    userController.stockEtfInvestPost
+);
 router.get('/my-stock-etf-history/:id', userController.myStockEtfHistory);
 
 

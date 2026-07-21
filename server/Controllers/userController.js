@@ -14,6 +14,7 @@ const stockTrade   = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
 const Chat = require('../Model/Chat');
 const InvestmentTheme = require('../Model/investmentTheme');
+const StockEtfInvestment = require("../Model/stockEtfInvestment")
 
 const jwt = require('jsonwebtoken');
 const { Resend } = require('resend');
@@ -24,6 +25,7 @@ const fs = require('fs');
 const fsPromises = require('fs').promises;
 const cloudinary = require('cloudinary').v2;
 const Notification = require('../Model/Notification'); // New import
+const yahooFinance = require("yahoo-finance2").default;
 // const PushSubscription = require('../Model/PushSubscription'); // New
 // const webpush = require('web-push'); // New
 
@@ -1712,6 +1714,8 @@ module.exports.stockEtfInvestPost = async (req, res) => {
     try {
 
         const {
+
+            user_id,
             themeId,
             symbol,
             investmentType,
@@ -1723,10 +1727,25 @@ module.exports.stockEtfInvestPost = async (req, res) => {
             potentialProfit,
             leverageAccepted,
             currentPrice
+
         } = req.body;
 
-        const id = req.params.id
-        const user = await User.findById(id);
+
+        /*
+        =======================================
+        FIND USER
+        =======================================
+        */
+
+        if (!user_id) {
+
+            return res.status(400).json({
+                error: "User ID is required."
+            });
+
+        }
+
+        const user = await User.findById(user_id);
 
         if (!user) {
 
@@ -1736,6 +1755,12 @@ module.exports.stockEtfInvestPost = async (req, res) => {
 
         }
 
+
+        /*
+        =======================================
+        FIND THEME
+        =======================================
+        */
 
         const theme = await InvestmentTheme.findById(themeId);
 
@@ -1747,6 +1772,13 @@ module.exports.stockEtfInvestPost = async (req, res) => {
 
         }
 
+
+        /*
+        =======================================
+        VALIDATE SYMBOL
+        =======================================
+        */
+
         if (!theme.symbols.includes(symbol)) {
 
             return res.status(400).json({
@@ -1756,7 +1788,14 @@ module.exports.stockEtfInvestPost = async (req, res) => {
         }
 
 
+        /*
+        =======================================
+        VALIDATE AMOUNT
+        =======================================
+        */
+
         const total = Number(totalAmount);
+
         const available = Number(user.available);
 
         if (isNaN(total) || total <= 0) {
@@ -1838,7 +1877,6 @@ module.exports.stockEtfInvestPost = async (req, res) => {
         }
 
 
-
         /*
         =======================================
         NEXT PAYMENT DATE
@@ -1854,57 +1892,32 @@ module.exports.stockEtfInvestPost = async (req, res) => {
             switch (frequency) {
 
                 case "Every 1 Week":
-
-                    nextPaymentDate.setDate(
-                        nextPaymentDate.getDate() + 7
-                    );
-
+                    nextPaymentDate.setDate(nextPaymentDate.getDate() + 7);
                     break;
 
                 case "Every 2 Weeks":
-
-                    nextPaymentDate.setDate(
-                        nextPaymentDate.getDate() + 14
-                    );
-
+                    nextPaymentDate.setDate(nextPaymentDate.getDate() + 14);
                     break;
 
                 case "Every 3 Weeks":
-
-                    nextPaymentDate.setDate(
-                        nextPaymentDate.getDate() + 21
-                    );
-
+                    nextPaymentDate.setDate(nextPaymentDate.getDate() + 21);
                     break;
 
                 case "Every 1 Month":
-
-                    nextPaymentDate.setMonth(
-                        nextPaymentDate.getMonth() + 1
-                    );
-
+                    nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
                     break;
 
                 case "Every 2 Months":
-
-                    nextPaymentDate.setMonth(
-                        nextPaymentDate.getMonth() + 2
-                    );
-
+                    nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 2);
                     break;
 
                 case "Every 3 Months":
-
-                    nextPaymentDate.setMonth(
-                        nextPaymentDate.getMonth() + 3
-                    );
-
+                    nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 3);
                     break;
 
             }
 
         }
-
 
 
         /*
@@ -1926,7 +1939,7 @@ module.exports.stockEtfInvestPost = async (req, res) => {
             amountPerPayment:
                 investmentType === "consecutive"
                     ? Number(amountPerPayment)
-                    : Number(total),
+                    : total,
 
             totalAmount: total,
 
@@ -1946,25 +1959,43 @@ module.exports.stockEtfInvestPost = async (req, res) => {
 
             isLeveraged: leveraged,
 
-            status: leveraged
-                ? "Leveraged"
-                : "Active"
+           status: "active"
 
         });
 
 
+        /*
+        =======================================
+        SAVE INVESTMENT
+        =======================================
+        */
 
         await investment.save();
 
 
+        /*
+        =======================================
+        LINK TO USER
+        =======================================
+        */
 
         user.stockEtfInvestments.push(investment._id);
 
 
+        /*
+        =======================================
+        SAVE USER
+        =======================================
+        */
 
         await user.save();
 
 
+        /*
+        =======================================
+        RESPONSE
+        =======================================
+        */
 
         return res.json({
 
@@ -1977,12 +2008,11 @@ module.exports.stockEtfInvestPost = async (req, res) => {
 
         });
 
-
     }
 
     catch (err) {
 
-        console.log(err);
+        console.error(err);
 
         return res.status(500).json({
 
@@ -1993,20 +2023,6 @@ module.exports.stockEtfInvestPost = async (req, res) => {
     }
 
 };
-
-// module.exports.myStockEtfHistory = async (req, res) => {
-//   try {
-//     const investments = await StockEtfInvestment.find({ user: req.params.id })
-//       .populate('theme', 'title type');
-//     res.render('my_stock_etf_history', { investments, user: req.user });
-//   } catch (error) {
-//     res.redirect('/dashboard');
-//   }
-// };
-
-
-
-// Render stock trading page
 
 module.exports.myStockEtfHistory = async (req, res) => {
 
@@ -2056,6 +2072,82 @@ module.exports.myStockEtfHistory = async (req, res) => {
         console.log(err);
 
         res.redirect("/dashboard");
+
+    }
+
+};
+
+/*
+=========================================
+LIVE STOCK / ETF PRICE
+=========================================
+*/
+
+module.exports.stockPrice = async (req, res) => {
+
+    try {
+
+        const symbol = req.params.symbol;
+
+        const quote = await yahooFinance.quote(symbol);
+
+        if (!quote) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Price unavailable"
+
+            });
+
+        }
+
+        return res.json({
+
+            success: true,
+
+            symbol,
+
+            name: quote.shortName || symbol,
+
+            exchange: quote.fullExchangeName || "",
+
+            currency: quote.currency || "USD",
+
+            price: quote.regularMarketPrice,
+
+            change: quote.regularMarketChange,
+
+            changePercent: quote.regularMarketChangePercent,
+
+            previousClose: quote.regularMarketPreviousClose,
+
+            open: quote.regularMarketOpen,
+
+            high: quote.regularMarketDayHigh,
+
+            low: quote.regularMarketDayLow,
+
+            volume: quote.regularMarketVolume,
+
+            marketCap: quote.marketCap
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.error(err);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to fetch market data."
+
+        });
 
     }
 
