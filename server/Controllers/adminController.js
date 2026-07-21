@@ -10,6 +10,9 @@ const Livetrading = require("../Model/livetradingSchema")
 const stockTrade = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
 const Chat = require('../Model/Chat');
+const InvestmentTheme = require('../Model/investmentTheme');
+const StockEtfInvestment = require('../Model/stockEtfInvestment');
+
 const fs = require('fs');
 const validator = require('validator');
 const User = require('../Model/User');
@@ -1306,52 +1309,6 @@ module.exports.editUserCopyTradePage = async (req, res) => {
   }
 };
 
-// module.exports.updateUserCopyTrade = async (req, res) => {
-//   try {
-//     const copyTradeId = req.params.id;
-//     if (!mongoose.Types.ObjectId.isValid(copyTradeId)) {
-//       req.flash('error', 'Invalid copy trade ID');
-//       return res.redirect('/user-copytrades');
-//     }
-
-//     const copyTrade = await CopyTrade.findById(copyTradeId);
-//     if (!copyTrade || !copyTrade.owner) {
-//       req.flash('error', 'User copy trade not found');
-//       return res.redirect('/user-copytrades');
-//     }
-
-//     const { amount, duration, status } = req.body;
-
-//     // Validate inputs
-//     const amountNum = parseFloat(amount);
-//     const durationNum = parseInt(duration);
-//     if (isNaN(amountNum) || amountNum <= 0) {
-//       throw new Error('Amount must be a positive number');
-//     }
-//     if (isNaN(durationNum) || durationNum <= 0) {
-//       throw new Error('Duration must be a positive number');
-//     }
-//     if (!['ongoing', 'completed', 'cancelled'].includes(status)) {
-//       throw new Error('Invalid status');
-//     }
-
-//     // Update fields
-//     copyTrade.amount = amountNum;
-//     copyTrade.duration = durationNum;
-//     copyTrade.status = status;
-//     copyTrade.startDate = new Date();
-//     copyTrade.endDate = new Date(new Date().setDate(new Date().getDate() + durationNum));
-
-//     await copyTrade.save();
-//     req.flash('success', 'User copy trade updated successfully');
-//     res.redirect('/user-copytrades');
-//   } catch (error) {
-//     console.error('Error updating user copy trade:', error);
-//     req.flash('error', `Error updating user copy trade: ${error.message}`);
-//     res.redirect(`/edit-user-copytrade/${req.params.id}`);
-//   }
-// };
-
 module.exports.updateUserCopyTrade = async (req, res) => {
   try {
     const copyTradeId = req.params.id;
@@ -1916,6 +1873,187 @@ module.exports.deleteTrade = async (req, res) => {
     res.redirect('/all-livetrade');
   }
 };
+
+// *********** LATEST UPGRADE ADMIN CONTROLLER ROUTE *******************
+
+
+// All Themes
+// All Themes List
+module.exports.allThemesPage = async (req, res) => {
+  try {
+    const themes = await InvestmentTheme.find().sort({ createdAt: -1 });
+    res.render('all-themes', { themes, messages: req.flash() });
+  } catch (error) {
+    console.error(error);
+    res.redirect('/adminRoute');
+  }
+};
+
+// Add Theme Page
+module.exports.addThemePage = (req, res) => {
+  res.render('add-theme', { 
+    theme: null, 
+    messages: req.flash() 
+  });
+};
+
+// Add Theme POST
+module.exports.addThemePost = async (req, res) => {
+  console.log("========================================");
+  console.log("ADD THEME REQUEST RECEIVED");
+  console.log("Time:", new Date().toISOString());
+
+  try {
+
+    console.log("STEP 1 - Request received");
+
+    console.log("BODY:");
+    console.log(req.body);
+
+    console.log("FILE:");
+    console.log(req.file);
+
+    let coverImage = '';
+
+    // Upload image if provided
+    if (req.file) {
+
+      console.log("STEP 2 - Uploading image to Cloudinary");
+
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: 'themes'
+      });
+
+      console.log("Cloudinary upload successful");
+      console.log(result.secure_url);
+
+      coverImage = result.secure_url;
+
+      console.log("Deleting local upload...");
+      fs.unlinkSync(req.file.path);
+
+      console.log("Local upload deleted");
+    } else {
+
+      console.log("STEP 2 - No image uploaded");
+    }
+
+    const {
+      title,
+      description,
+      type,
+      symbols
+    } = req.body;
+
+    console.log("STEP 3 - Processing symbols");
+
+    const symbolArray = symbols
+      ? symbols
+          .split(/[\n,]+/)
+          .map(s => s.trim().toUpperCase())
+          .filter(Boolean)
+      : [];
+
+    console.log(symbolArray);
+
+    console.log("STEP 4 - Creating theme document");
+
+    const theme = new InvestmentTheme({
+      title,
+      description,
+      type,
+      coverImage: coverImage || '/images/default-theme.jpg',
+      symbols: symbolArray
+    });
+
+    console.log("Theme object:");
+    console.log(theme);
+
+    console.log("STEP 5 - Saving to MongoDB");
+
+    await theme.save();
+
+    console.log("Mongo save successful");
+
+    console.log("STEP 6 - Flash success");
+
+    req.flash('success', 'Investment Theme created successfully');
+
+    console.log("STEP 7 - Redirecting");
+
+    return res.redirect('/all-themes');
+
+  } catch (err) {
+
+    console.log("========================================");
+    console.log("ADD THEME ERROR");
+    console.log(err);
+    console.log(err.stack);
+
+    if (req.file) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {
+        console.log("Couldn't delete uploaded file");
+      }
+    }
+
+    req.flash('error', err.message);
+
+    return res.redirect('/add-theme');
+  }
+};
+
+// Edit Theme Page
+module.exports.editThemePage = async (req, res) => {
+  try {
+    const theme = await InvestmentTheme.findById(req.params.id);
+    if (!theme) return res.redirect('/all-themes');
+    res.render('edit-theme', { theme, messages: req.flash() });
+  } catch (error) {
+    res.redirect('/all-themes');
+  }
+};
+
+// Edit Theme POST (similar to add)
+ module.exports.editThemePost = async (req, res) => {
+  try {
+    const theme = await InvestmentTheme.findById(req.params.id);
+    if (!theme) {
+      req.flash('error', 'Theme not found');
+      return res.redirect('/all-themes');
+    }
+    res.render('add-theme', {   // Use the same template for add & edit
+      theme, 
+      messages: req.flash() 
+    });
+  } catch (error) {
+    console.error(error);
+    req.flash('error', 'Error loading theme');
+    res.redirect('/all-themes');
+  }
+};
+
+// Delete Theme
+module.exports.deleteTheme = async (req, res) => {
+  await InvestmentTheme.findByIdAndDelete(req.params.id);
+  req.flash('success', 'Theme deleted');
+  res.redirect('/all-themes');
+};
+
+// All User Investments
+module.exports.allStockEtfInvestmentsPage = async (req, res) => {
+  try {
+    const investments = await StockEtfInvestment.find()
+      .populate('user', 'fullname email')
+      .populate('theme', 'title type')
+      .sort({ createdAt: -1 });
+    res.render('admin/all-stock-etf-investments', { investments, messages: req.flash() });
+  } catch (error) {
+    res.redirect('/adminRoute');
+  }
+};
+
 
 // **************************************Stock Trade Admin Controller code ********************************//
 

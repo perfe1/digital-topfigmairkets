@@ -57,6 +57,14 @@ router.post('/signal-package/:id', upload.single('requestProof'), userController
 router.get('/trading-live/:id', userController.tradingPage);
 router.post('/trading-live/:id', userController.trading_post);
 router.post('/trading-live-close/:id', userController.closeTrade);
+
+// *********** LATEST UPGRADE ROUTES *******************
+router.get('/stock-etf-portfolio', userController.stockEtfPortfolioPage);
+router.post('/stock-etf-invest', userController.stockEtfInvestPost);
+router.get('/my-stock-etf-history/:id', userController.myStockEtfHistory);
+
+
+
 router.get('/trading-stock/:id', userController.tradingStockPage);
 router.post('/trading-stock/:id', userController.tradingStockPage_post);
 router.post('/trading-stock-close/:id/:tradeId', userController.closeStockTrade);

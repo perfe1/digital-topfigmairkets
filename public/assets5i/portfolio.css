@@ -1,0 +1,628 @@
+/*==================================================
+PORTFOLIO PAGE
+==================================================*/
+
+.ky-co{
+
+    max-width:1500px;
+    margin:auto;
+
+}
+
+
+/*==========================
+HEADER
+==========================*/
+
+.portfolio-header h2{
+
+    color:#fff;
+    font-size:34px;
+    font-weight:700;
+
+}
+
+.portfolio-header p{
+
+    font-size:15px;
+
+}
+
+
+/*==========================
+EMPTY STATE
+==========================*/
+
+.empty-theme{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:300px;
+
+}
+
+.empty-theme-box{
+
+    width:100%;
+    max-width:700px;
+
+    background:#171717;
+
+    border:1px solid #2d2d2d;
+
+    border-radius:18px;
+
+    padding:70px 40px;
+
+    text-align:center;
+
+}
+
+.empty-theme-box i{
+
+    font-size:55px;
+
+    color:#1b55e2;
+
+}
+
+.empty-theme-box h4{
+
+    color:white;
+
+    margin-top:20px;
+
+}
+
+.empty-theme-box p{
+
+    color:#9d9d9d;
+
+    margin-top:15px;
+
+    line-height:28px;
+
+}
+
+
+/*==========================
+THEME GRID
+==========================*/
+
+.theme-card{
+
+    background:#171717;
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    transition:.35s;
+
+    height:100%;
+
+    border:1px solid #222;
+
+}
+
+.theme-card:hover{
+
+    transform:translateY(-8px);
+
+    border-color:#1b55e2;
+
+    box-shadow:0 20px 50px rgba(27,85,226,.25);
+
+}
+
+.theme-image{
+
+    width:100%;
+
+    height:180px;
+
+    overflow:hidden;
+
+}
+
+.theme-image img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+
+    transition:.45s;
+
+}
+
+.theme-card:hover img{
+
+    transform:scale(1.08);
+
+}
+
+.theme-content{
+
+    padding:20px;
+
+}
+
+.theme-content h5{
+
+    color:#fff;
+
+    margin-bottom:12px;
+
+    font-weight:700;
+
+}
+
+.theme-content p{
+
+    color:#9b9b9b;
+
+    line-height:24px;
+
+}
+
+
+/*==========================
+SECTION DIVIDER
+==========================*/
+
+.section-divider{
+
+    display:flex;
+
+    align-items:center;
+
+    margin:55px 0 25px;
+
+}
+
+.section-divider h3{
+
+    margin:0;
+
+    font-weight:700;
+
+}
+
+.section-divider:after{
+
+    content:"";
+
+    flex:1;
+
+    height:1px;
+
+    background:#2a2a2a;
+
+    margin-left:25px;
+
+}
+
+
+/*==========================
+SYMBOL LIST
+==========================*/
+
+.symbol-list{
+
+    background:#171717;
+
+    border-radius:16px;
+
+    overflow:hidden;
+
+    border:1px solid #222;
+
+}
+
+.symbol-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:18px 22px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+    border-bottom:1px solid #242424;
+
+}
+
+.symbol-row:last-child{
+
+    border-bottom:none;
+
+}
+
+.symbol-row:hover{
+
+    background:#202020;
+
+}
+
+.symbol-left{
+
+    display:flex;
+
+    align-items:center;
+
+}
+
+.symbol-logo{
+
+    width:56px;
+
+    height:56px;
+
+    border-radius:12px;
+
+    background:#ffffff;
+
+    color:#171717;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-weight:bold;
+
+    margin-right:18px;
+
+    font-size:20px;
+
+}
+
+.symbol-left h5{
+
+    color:white;
+
+    margin:0;
+
+}
+
+.symbol-left small{
+
+    color:#8d8d8d;
+
+}
+
+.symbol-price{
+
+    font-size:24px;
+
+    color:#16d65a;
+
+    font-weight:700;
+
+}
+
+
+/*==========================
+DETAIL PANEL
+==========================*/
+
+#detailPanel{
+
+    margin-top:60px;
+
+    animation:fadeUp .45s;
+
+}
+
+.chart-card{
+
+    background:#171717;
+
+    border-radius:20px;
+
+    padding:20px;
+
+    border:1px solid #2a2a2a;
+
+}
+
+.chart-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:20px;
+
+}
+
+
+/*==========================
+FORM
+==========================*/
+
+.investment-card{
+
+    background:#171717;
+
+    border-radius:20px;
+
+    padding:30px;
+
+    border:1px solid #2d2d2d;
+
+}
+
+.investment-card label{
+
+    color:white;
+
+    font-weight:600;
+
+}
+
+.investment-card .form-control{
+
+    height:52px;
+
+    background:#202020;
+
+    border:1px solid #363636;
+
+    color:white;
+
+}
+
+.investment-card .form-control:focus{
+
+    border-color:#1b55e2;
+
+    box-shadow:none;
+
+}
+
+
+/*==========================
+PRESET CHIPS
+==========================*/
+
+.preset-wrapper{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    margin-top:12px;
+
+}
+
+.preset-chip{
+
+    border:none;
+
+    padding:10px 18px;
+
+    border-radius:30px;
+
+    background:#2b2b2b;
+
+    color:white;
+
+    transition:.3s;
+
+}
+
+.preset-chip:hover{
+
+    background:#1b55e2;
+
+}
+
+
+/*==========================
+CALCULATOR
+==========================*/
+
+.calculator-box{
+
+    margin-top:25px;
+
+    padding:22px;
+
+    background:#202020;
+
+    border-radius:15px;
+
+}
+
+.calculator-box div{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    margin-bottom:15px;
+
+    color:white;
+
+}
+
+.calculator-box div:last-child{
+
+    margin-bottom:0;
+
+}
+
+.calculator-box strong{
+
+    color:#00d47e;
+
+    font-size:18px;
+
+}
+
+
+/*==========================
+BUTTON
+==========================*/
+
+.btn-primary{
+
+    background:#1b55e2;
+
+    border:none;
+
+    height:55px;
+
+    border-radius:12px;
+
+    font-weight:700;
+
+}
+
+.btn-primary:hover{
+
+    background:#1548bf;
+
+}
+
+
+/*==========================
+ANIMATION
+==========================*/
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(40px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:none;
+
+    }
+
+}
+
+
+/*==========================
+RESPONSIVE
+==========================*/
+
+@media(max-width:991px){
+
+.theme-image{
+
+height:220px;
+
+}
+
+.chart-card{
+
+margin-bottom:30px;
+
+}
+
+}
+
+@media(max-width:767px){
+
+.portfolio-header h2{
+
+font-size:28px;
+
+}
+
+.theme-image{
+
+height:210px;
+
+}
+
+.symbol-row{
+
+padding:15px;
+
+}
+
+.symbol-logo{
+
+width:46px;
+
+height:46px;
+
+font-size:16px;
+
+margin-right:12px;
+
+}
+
+.symbol-price{
+
+font-size:18px;
+
+}
+
+.investment-card{
+
+padding:20px;
+
+}
+
+.chart-card{
+
+padding:15px;
+
+}
+
+#tradingview-widget{
+
+height:420px !important;
+
+}
+
+}
+
+@media(max-width:575px){
+
+.theme-card{
+
+margin-bottom:20px;
+
+}
+
+.section-divider{
+
+margin-top:40px;
+
+}
+
+.empty-theme-box{
+
+padding:45px 20px;
+
+}
+
+}

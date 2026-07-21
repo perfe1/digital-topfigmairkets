@@ -1,230 +1,420 @@
-<div class="container py-4">
-  <!-- Search Form -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <form action="/searchUsers" method="POST" class="d-flex align-items-center gap-2">
-        <div class="input-group">
-          <span class="input-group-text bg-primary text-white border-0"><i class="bi bi-search"></i></span>
-          <input type="text" id="search" name="search" class="form-control shadow-sm" placeholder="Search by first or last name" value="">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Stocks & ETFs Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%- include('../partials/head') %> <!-- Your common head -->
+  <style>
+    .theme-card { transition: all 0.3s; cursor: pointer; }
+    .theme-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px rgba(27, 85, 226, 0.3); }
+    .investment-row { transition: all 0.2s; }
+    .investment-row:hover { background-color: #2a2a2a; }
+    .profit { color: #00ff00; font-weight: bold; }
+  </style>
+</head>
+<body style="background-color:#000; color:#fff;">
+  <%- include('../partials/sidebar') %>
+  <%- include('../partials/topbar') %>
+
+  <div class="ky-co p-4">
+    <h2 class="mb-1">Stocks & ETFs Portfolio</h2>
+    <p class="text-muted">Discover expert themes and invest in individual stocks & ETFs</p>
+
+    <!-- Featured Themes Grid -->
+    <div class="row mt-4">
+      <% themes.forEach(theme => { %>
+        <div class="col-lg-3 col-md-6 col-12 mb-4">
+          <div class="theme-card bg-3 p-3 rounded" onclick="selectTheme('<%= theme._id %>', '<%= theme.type %>')">
+            <img src="<%= theme.coverImage %>" class="img-fluid rounded mb-3" style="height: 140px; object-fit: cover; width: 100%;">
+            <h5><%= theme.title %></h5>
+            <p class="small text-muted"><%= theme.description.substring(0, 80) %>...</p>
+            <span class="badge bg-primary"><%= theme.type.toUpperCase() %></span>
+          </div>
         </div>
-        <button type="submit" class="btn btn-primary shadow-sm">
-          <i class="bi bi-search"></i> Search
-        </button>
-      </form>
+      <% }) %>
     </div>
-  </div>
 
-  <!-- Filter Dropdown -->
-  <div class="row mb-4">
-    <div class="col-12 col-md-4">
-      <label for="statusFilter" class="form-label fw-bold">Filter by Status</label>
-      <select id="statusFilter" class="form-select shadow-sm">
-        <option value="all" <%= status === 'all' ? 'selected' : '' %>>All</option>
-        <option value="active" <%= status === 'active' ? 'selected' : '' %>>Active</option>
-        <option value="suspended" <%= status === 'suspended' ? 'selected' : '' %>>Suspended</option>
-      </select>
-    </div>
-  </div>
+    <!-- Stocks Section -->
+    <h3 class="mt-5 mb-3 text-white">Stocks</h3>
+    <div id="stocksSection"></div>
 
-  <!-- User Table -->
-  <div class="card shadow-sm">
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover table-striped align-middle">
-          <thead class="table-dark">
-            <tr>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=index&order=<%= sort === 'index' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  S/N
-                  <% if (sort === 'index') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=fullname&order=<%= sort === 'fullname' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  Full Name
-                  <% if (sort === 'fullname') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=email&order=<%= sort === 'email' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  Email
-                  <% if (sort === 'email') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=country&order=<%= sort === 'country' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  Country
-                  <% if (sort === 'country') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=phone&order=<%= sort === 'phone' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  Telephone
-                  <% if (sort === 'phone') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">
-                <a href="?page=<%= page %>&sort=isSuspended&order=<%= sort === 'isSuspended' && order === 'asc' ? 'desc' : 'asc' %>&status=<%= status %>" class="text-white text-decoration-none">
-                  Status
-                  <% if (sort === 'isSuspended') { %>
-                    <%= order === 'asc' ? '↑' : '↓' %>
-                  <% } %>
-                </a>
-              </th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% if (user.length > 0) { %>
-              <% user.forEach((element, index) => { %>
-                <tr>
-                  <td><%= index + 1 + (page - 1) * 100 %></td>
-                  <td><%= element.fullname %></td>
-                  <td><%= element.email %></td>
-                  <td><%= element.country %></td>
-                  <td><%= element.tel %></td>
-                  <td>
-                    <span class="badge <%= element.isSuspended ? 'bg-danger' : 'bg-success' %>">
-                      <%= element.isSuspended ? 'Suspended' : 'Active' %>
-                    </span>
-                  </td>
-                  <td>
-                    <div class="d-flex gap-2">
-                      <a href="/viewUser/<%= element._id %>" class="btn btn-sm btn-primary" title="View">
-                        <i class="bi bi-eye"></i>
-                      </a>
-                      <a href="/editUser/<%= element._id %>" class="btn btn-sm btn-warning" title="Edit">
-                        <i class="bi bi-pencil"></i>
-                      </a>
-                      <form action="/suspendUser/<%= element._id %>" method="POST" class="d-inline">
-                        <button type="submit" class="btn btn-sm <%= element.isSuspended ? 'btn-success' : 'btn-secondary' %>" title="<%= element.isSuspended ? 'Activate' : 'Suspend' %>">
-                          <i class="bi <%= element.isSuspended ? 'bi-play-fill' : 'bi-pause-fill' %>"></i>
-                        </button>
-                      </form>
-                      <form action="/deleteUser/<%= element._id %>?_method=DELETE" method="POST" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-danger" title="Delete">
-                          <i class="bi bi-trash"></i>
-                        </button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              <% }) %>
-            <% } else { %>
-              <tr>
-                <td colspan="7" class="text-center py-4">No users found in the database!</td>
-              </tr>
-            <% } %>
-          </tbody>
-        </table>
+    <!-- ETFs Section -->
+    <h3 class="mt-5 mb-3 text-white">ETFs</h3>
+    <div id="etfsSection"></div>
+
+    <!-- TradingView + Investment Form -->
+    <div id="detailPanel" class="mt-5" style="display:none;">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="tradingview-widget-container">
+            <div id="tradingview-widget" class="tradingview-widget-container__widget"></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="bg-3 p-4 rounded">
+            <h4 id="selectedSymbolTitle"></h4>
+            <form id="investForm">
+              <input type="hidden" id="selectedThemeId">
+              <input type="hidden" id="selectedSymbol">
+
+              <div class="form-group">
+                <label>Investment Type</label>
+                <select class="form-control" id="investmentType" onchange="toggleConsecutive()">
+                  <option value="one-time">One-time Payment</option>
+                  <option value="consecutive">Consecutive Payments</option>
+                </select>
+              </div>
+
+              <div id="consecutiveFields" style="display:none;">
+                <div class="form-group">
+                  <label>Amount per Payment</label>
+                  <div class="d-flex gap-2 mb-2">
+                    <button type="button" class="btn btn-outline-light btn-sm" onclick="setPreset(100)">$100</button>
+                    <button type="button" class="btn btn-outline-light btn-sm" onclick="setPreset(500)">$500</button>
+                    <button type="button" class="btn btn-outline-light btn-sm" onclick="setPreset(1000)">$1,000</button>
+                  </div>
+                  <input type="number" id="amountPerPayment" class="form-control" placeholder="Custom amount">
+                </div>
+                <div class="form-group">
+                  <label>Frequency</label>
+                  <select id="frequency" class="form-control">
+                    <option value="Every 1 Week">Every 1 Week</option>
+                    <option value="Every 1 Month" selected>Every 1 Month</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Duration</label>
+                <select id="duration" class="form-control">
+                  <option value="3 Months">3 Months</option>
+                  <option value="1 Year" selected>1 Year</option>
+                  <option value="5 Years">5 Years</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Total Amount</label>
+                <input type="number" id="totalAmount" class="form-control" oninput="calculateProfit()">
+              </div>
+
+              <div class="mt-3 p-3 bg-dark rounded">
+                <p>Shares: <strong id="sharesDisplay">0</strong></p>
+                <p class="profit">Potential Profit: $<span id="profitDisplay">0.00</span></p>
+                <small class="text-muted">*Professionally managed - market conditions do not affect this figure.</small>
+              </div>
+
+              <button type="submit" class="btn bg-4 w-100 mt-3">Confirm Investment</button>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Pagination Controls -->
-  <% if (totalPages > 1) { %>
-    <nav aria-label="Pagination" class="mt-4">
-      <ul class="pagination justify-content-center">
-        <li class="page-item <%= page === 1 ? 'disabled' : '' %>">
-          <a class="page-link" href="<%= page === 1 ? '#' : `?page=${page - 1}&sort=${sort}&order=${order}&status=${status}` %>" aria-label="Previous">
-            <span aria-hidden="true">&laquo;</span>
-          </a>
-        </li>
-        <% for (let i = 1; i <= totalPages; i++) { %>
-          <li class="page-item <%= page === i ? 'active' : '' %>">
-            <a class="page-link" href="?page=<%= i %>&sort=<%= sort %>&order=<%= order %>&status=<%= status %>"><%= i %></a>
-          </li>
-        <% } %>
-        <li class="page-item <%= page === totalPages ? 'disabled' : '' %>">
-          <a class="page-link" href="<%= page === totalPages ? '#' : `?page=${page + 1}&sort=${sort}&order=${order}&status=${status}` %>" aria-label="Next">
-            <span aria-hidden="true">&raquo;</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  <% } %>
-</div>
+  <script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async></script>
+  <script>
+    let currentSymbol = '';
 
-
-<style>
-  /* Custom styles to enhance Bootstrap */
-  body {
-    background-color: #f8f9fa;
-  }
-
-  .table th a:hover {
-    text-decoration: underline;
-  }
-
-  .badge {
-    font-size: 0.9rem;
-    padding: 0.4em 0.8em;
-  }
-
-  .btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  .table-responsive {
-    border-radius: 0.5rem;
-    overflow: hidden;
-  }
-
-  .card {
-    border: none;
-    border-radius: 0.5rem;
-  }
-
-  .pagination .page-link {
-    transition: all 0.3s ease;
-  }
-
-  .pagination .page-item.active .page-link {
-    background-color: #286090;
-    border-color: #286090;
-  }
-
-  .pagination .page-item.disabled .page-link {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  .form-control, .form-select {
-    border-radius: 0.5rem;
-  }
-
-  .input-group-text {
-    border-radius: 0.5rem 0 0 0.5rem;
-  }
-
-  .btn-primary {
-    background-color: #286090;
-    border-color: #286090;
-  }
-
-  .btn-primary:hover {
-    background-color: #1f4a6b;
-    border-color: #1f4a6b;
-  }
-
-  @media (max-width: 576px) {
-    .d-flex.gap-2 {
-      flex-wrap: wrap;
-      justify-content: center;
+    function selectTheme(themeId, type) {
+      // Fetch symbols for this theme and render list
+      // For simplicity, assume themes are passed with symbols or fetch via AJAX
+      document.getElementById('detailPanel').style.display = 'block';
+      // Example: load first symbol
+      loadTradingView('AAPL');
     }
-    .btn-sm {
-      margin: 0.2rem;
+
+    function loadTradingView(symbol) {
+      currentSymbol = symbol;
+      document.getElementById('selectedSymbolTitle').textContent = symbol;
+      // TradingView widget logic (dynamic)
+      // You can replace the widget container content dynamically
     }
-  }
-</style>  
+
+    function toggleConsecutive() {
+      const val = document.getElementById('investmentType').value;
+      document.getElementById('consecutiveFields').style.display = val === 'consecutive' ? 'block' : 'none';
+    }
+
+    function setPreset(amount) {
+      document.getElementById('amountPerPayment').value = amount;
+      calculateProfit();
+    }
+
+    function calculateProfit() {
+      const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+      const profit = (total * 0.05 * 30).toFixed(2); // 5% daily example
+      document.getElementById('profitDisplay').textContent = profit;
+      document.getElementById('sharesDisplay').textContent = (total / 187.44).toFixed(4);
+    }
+
+    // Form submit
+    document.getElementById('investForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Send to /stock-etf-invest
+      // Handle response with SweetAlert
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  Final Organized Page Structure & User Flow 
+ Page Name: Stocks & ETFs Portfolio
+
+  1. Header / Top Section
+  Page title: “Stocks & ETFs Portfolio” or “Investment Themes”
+  Short subtitle: “Discover expert themes and invest in individual stocks & ETFs”
+
+ 2. Featured Themes / Categories Grid (Top of Page)
+ Layout:
+-  Large screens (≥992px): 4-column responsive grid
+-  Small screens (<992px):** 1-column stacked grid (as shown in first screenshot)
+
+ Each Card Contains:
+- Small icon/image (top-left corner)
+- Bold title (e.g., “Must Watch Stocks”, “Warren Buffett’s”, “Nancy Pelosi’s Last Buys”, “AI Stocks to Watch in 2025”, “The Magnificent 7”, etc.)
+- Short description (1-2 lines)
+
+ Data Source: Admin-created categories/themes. Each category has:
+- Type (`stock` or `etf`)
+- Title, description, icon/image
+- Array of assigned symbols (e.g., AAPL, MSFT, AGG, etc.)
+
+ Behavior: Cards are clickable.
+
+
+
+  3. Clear Section Separators (Below the Grid)
+
+Two distinct sections with large, clear headings:
+
+ Stocks 
+ ETFs
+
+Each section only displays categories that belong to its type (Stock or ETF). This creates clean visual separation.
+
+
+  **Detailed User Interaction Flow (All on One Page)
+
+ Step 1: User clicks any Category Card
+- Smooth scroll or dynamic expansion to the relevant section (Stocks or ETFs).
+- The selected category expands to show its assigned stocks/ETFs in a clean vertical list (exactly like the second screenshot – “Fixed Income ETFs” style).
+
+ List Item Format (Stocks or ETFs):
+- Logo / Icon (left)
+- Ticker + Name (e.g., “AAPL Apple Inc.”)
+- Current real-time price (right, with green/red color for change)
+- Clean, modern row design with hover effect
+
+
+ Step 2: User clicks any Stock/ETF from the list
+- The page smoothly updates **in place** (same page, no full reload):
+  -  Top area: Large TradingView chart for the selected symbol (exactly like third screenshot)
+    - Use the provided TradingView embed/widget
+    - Show symbol name and current price at the top
+  - Bottom area: Investment form appears directly below the chart
+
+
+  Investment Form (Below the Chart)
+
+ Header: “Invest in [Stock/ETF Name]”
+
+ Form Fields:
+
+1. Type of Investment (Select dropdown)
+   - One-time Payment
+   - Consecutive Payments
+
+ Only visible when “Consecutive Payments” is selected:
+
+2. Amount per Payment
+   - Clickable preset chips: $100, $200, $500, $1,000, $5,000
+   - Custom amount input field
+
+3. Frequency of Payment (Select)
+   - Every 1 Week
+   - Every 2 Weeks
+   - Every 3 Weeks
+   - Every 1 Month
+   - Every 2 Months
+   - Every 3 Months
+
+4.  Investment Duration (Select)
+   - 3 Months
+   - 6 Months
+   - 1 Year
+   - 2 Years
+   - 3 Years
+   - 5 Years
+   - 10 Years
+
+5. Total Amount to be Invested (Number input)
+
+ Dynamic Calculations (Real-time as user types/selects):
+  - Shares to be bought (read-only): Calculated based on current price + total amount
+  - Potential Achievable Profit** (read-only, prominently displayed):
+  - Calculated as 5% daily compounded profit** over the chosen duration
+  - Clear disclaimer text:  
+    *“The displayed profit is managed by the firm. Market conditions (bullish or bearish) do not affect this figure as positions are professionally managed.”*
+- Background calculator for next payment date based on frequency (e.g., “Next payment due in 7 days”)
+
+
+  Submission & Balance Logic
+
+When user clicks “Confirm Investment”:
+
+ A. One-time Payment
+- Check `user.available` balance against total investment amount
+- If sufficient → Deduct amount, create record, show success → Redirect to “My Stock & ETF Portfolio History”
+- If insufficient → SweetAlert error: “Insufficient balance”
+
+ B. Consecutive Payments
+- Check balance against total investment amount
+- If sufficient → Proceed normally
+- If insufficient → Show  Leverage Consent SweetAlert:
+  > “Your current balance is $X. We will provide leverage of $Y to complete this investment. Do you accept?”
+  -  OK → Proceed with leveraged investment (no deduction from the user's balance at all)
+  - Cancel → Abort
+
+ On Successful Submission (both cases):
+- Investment record saved to database
+- User redirected to My Stock & ETF Portfolio History page
+- All calculated profit figures and payment schedules saved
+
+
+  Additional Requirements
+
+- All calculations happen  client-side in real-time with clear visual feedback
+- Real-time prices powered by TradingView
+- Fully responsive (on all screens big, medium and small)
+- Consistent with your existing dark theme (`#171717`, `#1b55e2` accents, etc.)
+- Smooth transitions/animations between states
+- Admin will have separate interface to create categories and assign symbols
+
+
+*******************************     ************************************************
+  Admin Architecture for Stocks & ETFs Themes Management
+
+Here is a clean, well-organized architecture for the Admin side to manage the Featured Themes/Categories that appear on the user frontend.
+
+  1. Database Schema (New Model)
+
+ Theme / Category Schema (Recommended name: `InvestmentTheme`)
+
+```js
+{
+  title: String,                    // e.g., "Must Watch Stocks", "Warren Buffett's"
+  description: String,
+  type: { type: String, enum: ['stock', 'etf'] },
+  coverImage: String,               // Cloudinary secure URL
+  symbols: [String],                // Array of tickers e.g., ["AAPL", "MSFT", "AGG"]
+  status: { type: String, enum: ['active', 'inactive,Completed,Cancelled'], default: 'active' },
+  createdBy: { type: ObjectId, ref: 'user' },
+  // timestamps: true
+}
+```
+
+This schema allows one theme to hold multiple tickers that will be displayed in the vertical list on the user side and used in TradingView charts.
+
+
+
+  2. Admin Pages Structure
+
+  A. All Themes Page (`/admin/all-themes`)
+- Table listing all created themes
+- Columns: Cover Image (thumbnail), Title, Type (Stock/ETF badge), Number of Symbols, Status, Created At, Actions (Edit | Delete)
+- Search bar + filter by type (Stock / ETF)
+- Button: "+ Create New Theme"
+
+  B. Create New Theme Page (`/admin/add-theme`)
+  Form Fields:
+-  Cover Image Upload
+  - Drag & drop or browse
+  - Instant preview (image shown below input)
+  - Uploaded to Cloudinary
+-  Title (text input)
+-  Description (textarea)
+-  Type (radio buttons or select: Stock / ETF)
+-  Symbols / Tickers
+  - Textarea supporting multiple tickers (one per line or comma-separated)
+  - “Paste tickers here” instruction
+  - Optional: Add button to validate tickers (basic format check)
+- Submit button: “Create Theme”
+
+  C.Edit Theme Page (`/admin/edit-theme/:id`)
+- Same form as Create page, pre-filled with existing data
+- Existing cover image shown with option to replace
+- Current symbols displayed as removable tags + ability to add more
+- Update button + “Cancel” link
+
+
+ 3. Admin User Investments Overview Page
+
+ Page: `/admin/all-stock-etf-investments`
+
+ Purpose: View all users’ investments across Stocks & ETFs
+
+ Table Columns:
+- User Fullname / Email
+- Theme / Category (linked)
+- Symbol / Ticker
+- Investment Type (One-time / Consecutive)
+- Amount Invested
+- Duration
+- Status (Active / Completed / Leveraged)
+- Next Payment Due (for consecutive)
+- Potential Profit (calculated)
+- Date Created
+- Actions (View Details | Edit | Delete)
+
+ Features:
+- Filters: By Type (Stock/ETF), Status, Date range
+- Search by user or symbol
+- Pagination
+- Export to CSV option (future)
+
+ 
+
+  4. Overall Admin Flow Summary
+
+1. Admin goes to **All Themes** → clicks Create New
+2. Fills form → uploads image (Cloudinary) → pastes multiple tickers → saves
+3. Theme appears on user frontend in the correct section (Stocks or ETFs)
+4. Users interact with it → investments are created
+5. Admin can view all user investments in the dedicated overview page
+6. Admin can edit or deactivate any theme (changes reflect on frontend)
+
+
+
+  5. Key Technical Notes (Architecture Level)
+
+-  Image Handling: Multer (temporary) → Cloudinary upload → save secure URL
+-  Symbols Storage: Stored as simple array of strings (e.g., "AAPL", "NVDA"). These are directly passed to TradingView widget on frontend.
+-  Relations: Each user investment references the `InvestmentTheme` + specific symbol
+-  Access Control: All these routes protected 
+-  Validation: Title & description required, at least one symbol, valid image format/size
+

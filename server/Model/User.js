@@ -140,6 +140,11 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
+  // Inside userSchema
+stockEtfInvestments: [{
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'stockEtfInvestment'
+}],
   copyTrades: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'copyTrade',

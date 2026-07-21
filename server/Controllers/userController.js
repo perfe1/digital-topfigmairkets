@@ -13,6 +13,8 @@ const Livetrading = require("../Model/livetradingSchema")
 const stockTrade   = require("../Model/stockTrade")
 const Affliate = require("../Model/affiliate")
 const Chat = require('../Model/Chat');
+const InvestmentTheme = require('../Model/investmentTheme');
+
 const jwt = require('jsonwebtoken');
 const { Resend } = require('resend');
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -1692,8 +1694,374 @@ module.exports.closeTrade = async (req, res) => {
   }
 };
 
+// ********************** LATEST UPGRADE CONTROLLERS 
+
+module.exports.stockEtfPortfolioPage = async (req, res) => {
+  try {
+    const themes = await InvestmentTheme.find({ status: 'active' }).sort({ createdAt: -1 });
+    res.render('stock_etf_portfolio', { themes});
+  } catch (error) {
+    console.error(error);
+    res.redirect('/dashboard');
+  }
+};
+
+
+module.exports.stockEtfInvestPost = async (req, res) => {
+
+    try {
+
+        const {
+            themeId,
+            symbol,
+            investmentType,
+            amountPerPayment,
+            frequency,
+            duration,
+            totalAmount,
+            shares,
+            potentialProfit,
+            leverageAccepted,
+            currentPrice
+        } = req.body;
+
+        const id = req.params.id
+        const user = await User.findById(id);
+
+        if (!user) {
+
+            return res.status(404).json({
+                error: "User not found"
+            });
+
+        }
+
+
+        const theme = await InvestmentTheme.findById(themeId);
+
+        if (!theme) {
+
+            return res.status(404).json({
+                error: "Investment theme not found"
+            });
+
+        }
+
+        if (!theme.symbols.includes(symbol)) {
+
+            return res.status(400).json({
+                error: "Invalid stock / ETF selected"
+            });
+
+        }
+
+
+        const total = Number(totalAmount);
+        const available = Number(user.available);
+
+        if (isNaN(total) || total <= 0) {
+
+            return res.status(400).json({
+                error: "Invalid investment amount"
+            });
+
+        }
+
+
+        let leveraged = false;
+
+        let leverageAmount = 0;
+
+
+        /*
+        =======================================
+        ONE TIME PAYMENT
+        =======================================
+        */
+
+        if (investmentType === "one-time") {
+
+            if (available < total) {
+
+                return res.status(400).json({
+
+                    error: "Insufficient balance"
+
+                });
+
+            }
+
+            user.available = (available - total).toFixed(2);
+
+        }
+
+
+        /*
+        =======================================
+        CONSECUTIVE PAYMENT
+        =======================================
+        */
+
+        if (investmentType === "consecutive") {
+
+            if (available >= total) {
+
+                user.available = (available - total).toFixed(2);
+
+            }
+
+            else {
+
+                if (!leverageAccepted) {
+
+                    return res.status(409).json({
+
+                        leverage: true,
+
+                        balance: available,
+
+                        leverageAmount: (total - available).toFixed(2),
+
+                        message:
+                            `Your current balance is $${available.toFixed(2)}. We will provide leverage of $${(total - available).toFixed(2)} to complete this investment. Do you accept?`
+
+                    });
+
+                }
+
+                leveraged = true;
+
+                leverageAmount = total - available;
+
+            }
+
+        }
+
+
+
+        /*
+        =======================================
+        NEXT PAYMENT DATE
+        =======================================
+        */
+
+        let nextPaymentDate = null;
+
+        if (investmentType === "consecutive") {
+
+            nextPaymentDate = new Date();
+
+            switch (frequency) {
+
+                case "Every 1 Week":
+
+                    nextPaymentDate.setDate(
+                        nextPaymentDate.getDate() + 7
+                    );
+
+                    break;
+
+                case "Every 2 Weeks":
+
+                    nextPaymentDate.setDate(
+                        nextPaymentDate.getDate() + 14
+                    );
+
+                    break;
+
+                case "Every 3 Weeks":
+
+                    nextPaymentDate.setDate(
+                        nextPaymentDate.getDate() + 21
+                    );
+
+                    break;
+
+                case "Every 1 Month":
+
+                    nextPaymentDate.setMonth(
+                        nextPaymentDate.getMonth() + 1
+                    );
+
+                    break;
+
+                case "Every 2 Months":
+
+                    nextPaymentDate.setMonth(
+                        nextPaymentDate.getMonth() + 2
+                    );
+
+                    break;
+
+                case "Every 3 Months":
+
+                    nextPaymentDate.setMonth(
+                        nextPaymentDate.getMonth() + 3
+                    );
+
+                    break;
+
+            }
+
+        }
+
+
+
+        /*
+        =======================================
+        CREATE INVESTMENT
+        =======================================
+        */
+
+        const investment = new StockEtfInvestment({
+
+            user: user._id,
+
+            theme: theme._id,
+
+            symbol,
+
+            investmentType,
+
+            amountPerPayment:
+                investmentType === "consecutive"
+                    ? Number(amountPerPayment)
+                    : Number(total),
+
+            totalAmount: total,
+
+            frequency,
+
+            duration,
+
+            shares: Number(shares),
+
+            currentPrice: Number(currentPrice),
+
+            potentialProfit: Number(potentialProfit),
+
+            nextPaymentDate,
+
+            leverageAmount,
+
+            isLeveraged: leveraged,
+
+            status: leveraged
+                ? "Leveraged"
+                : "Active"
+
+        });
+
+
+
+        await investment.save();
+
+
+
+        user.stockEtfInvestments.push(investment._id);
+
+
+
+        await user.save();
+
+
+
+        return res.json({
+
+            success: true,
+
+            message: "Investment created successfully.",
+
+            redirect:
+                "/my-stock-etf-history/" + user._id
+
+        });
+
+
+    }
+
+    catch (err) {
+
+        console.log(err);
+
+        return res.status(500).json({
+
+            error: "Internal server error."
+
+        });
+
+    }
+
+};
+
+// module.exports.myStockEtfHistory = async (req, res) => {
+//   try {
+//     const investments = await StockEtfInvestment.find({ user: req.params.id })
+//       .populate('theme', 'title type');
+//     res.render('my_stock_etf_history', { investments, user: req.user });
+//   } catch (error) {
+//     res.redirect('/dashboard');
+//   }
+// };
+
+
 
 // Render stock trading page
+
+module.exports.myStockEtfHistory = async (req, res) => {
+
+    try {
+
+        const investments =
+            await StockEtfInvestment
+
+                .find({
+
+                    user: req.params.id
+
+                })
+
+                .populate(
+
+                    "theme",
+
+                    "title type coverImage"
+
+                )
+
+                .sort({
+
+                    createdAt: -1
+
+                });
+
+        res.render(
+
+            "my_stock_etf_history",
+
+            {
+
+                investments,
+
+                user: req.user
+
+            }
+
+        );
+
+    }
+
+    catch (err) {
+
+        console.log(err);
+
+        res.redirect("/dashboard");
+
+    }
+
+};
+
+
 module.exports.tradingStockPage = async (req, res) => {
   try {
     const user = await User.findById(req.params.id).populate('stocktrades').lean();

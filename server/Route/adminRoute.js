@@ -89,6 +89,17 @@ router.get('/trades-view/:id', adminController.viewTrade);
 router.get('/trades-edit/:id', adminController.editTrade);
 router.post('/trades-edit/:id', adminController.updateTrade);
 router.post('/trades-delete/:id', adminController.deleteTrade);
+
+// *********** LATEST UPGRADE ADMIN ROUTES *******************
+
+router.get('/all-themes', adminController.allThemesPage);
+router.get('/add-theme', adminController.addThemePage);
+router.post('/add-theme', upload.single('coverImage'), adminController.addThemePost);
+router.get('/edit-theme/:id', adminController.editThemePage);
+router.post('/edit-theme/:id', upload.single('coverImage'), adminController.editThemePost);
+router.post('/delete-theme/:id', adminController.deleteTheme);
+router.get('/all-stock-etf-investments', adminController.allStockEtfInvestmentsPage);
+
 router.get('/all-tradestock', adminController.getAllStockTrades);
 router.get('/stocktrades/:id', adminController.viewStockTrade);
 router.post('/stocktrades-edit/:id', adminController.editStockTrade);
