@@ -94,6 +94,18 @@ router.post(
     userController.stockEtfInvestPost
 );
 router.get('/my-stock-etf-history/:id', userController.myStockEtfHistory);
+/*
+=========================================
+WITHDRAW STOCK / ETF PROFIT
+=========================================
+*/
+
+router.post(
+    "/stock-etf-withdraw-profit/:investmentId",
+    userController.stockEtfWithdrawProfit
+);
+
+
 
 
 

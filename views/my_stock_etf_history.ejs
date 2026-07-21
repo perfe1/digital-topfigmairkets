@@ -1,4 +1,51 @@
 <%- include('partials/dashboardHeader')%>
+<style>
+    .badge{
+
+padding:8px 14px;
+
+font-size:13px;
+
+}
+
+.table td{
+
+vertical-align:middle;
+
+}
+
+.table img{
+
+border:2px solid #333;
+
+}
+
+.iq-card{
+
+border-radius:12px;
+
+}
+
+.table-dark{
+
+border-radius:10px;
+
+overflow:hidden;
+
+}
+
+#statusFilter{
+
+width:220px;
+
+background:#222;
+
+color:#fff;
+
+border:1px solid #444;
+
+}
+</style>
 
 <body style="background-color:black;" class="">
    
@@ -183,11 +230,568 @@
 
   <!-- othe main content -->
 
+<!-- ==========================================
+MAIN CONTENT
+========================================== -->
 
+<!-- ==========================================
+MAIN CONTENT
+========================================== -->
+
+<div class="container-fluid mt-4">
+
+    <div class="iq-card">
+
+        <div class="iq-card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <h3 class="text-white">
+
+                    My Stock & ETF Investments
+
+                </h3>
+
+                <div>
+
+                    <select
+
+                        id="statusFilter"
+
+                        class="form-control">
+
+                        <option value="all">
+
+                            All Investments
+
+                        </option>
+
+                        <option value="active">
+
+                            Active
+
+                        </option>
+
+                        <option value="completed">
+
+                            Completed
+
+                        </option>
+
+                        <option value="cancelled">
+
+                            Cancelled
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <% if(investments.length===0){ %>
+
+                <div class="alert alert-info">
+
+                    You don't have any Stock / ETF investment yet.
+
+                </div>
+
+            <% }else{ %>
+
+            <div class="table-responsive">
+
+                <table
+
+                class="table table-dark table-hover"
+
+                id="investmentTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Theme</th>
+
+                            <th>Type</th>
+
+                            <th>Symbol</th>
+
+                            <th>Investment</th>
+
+                            <th>Shares</th>
+
+                            <th>Potential Profit</th>
+
+                            <th>Current Profit</th>
+
+                            <th>Status</th>
+
+                            <th>Created</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <% investments.forEach(function(investment){ %>
+
+                        <tr
+
+                        data-status="<%=investment.status.toLowerCase()%>">
+
+                            <td>
+
+                                <div class="d-flex align-items-center">
+
+                                    <img
+
+                                    src="<%=investment.theme.coverImage%>"
+
+                                    style="width:55px;height:55px;border-radius:8px;object-fit:cover;margin-right:10px;">
+
+                                    <div>
+
+                                        <strong>
+
+                                            <%=investment.theme.title%>
+
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <%=investment.theme.type.toUpperCase()%>
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    <%=investment.symbol%>
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                $<%=investment.totalAmount.toFixed(2)%>
+
+                            </td>
+
+                            <td>
+
+                                <%=investment.shares%>
+
+                            </td>
+
+                            <td class="text-success">
+
+                                $<%=investment.potentialProfit.toFixed(2)%>
+
+                            </td>
+
+                            <td class="text-warning">
+
+                                $<%=investment.currentProfit.toFixed(2)%>
+
+                            </td>
+
+                            <td>
+
+                                <% if(investment.status==="active"){ %>
+
+                                    <span class="badge badge-primary">
+
+                                        Active
+
+                                    </span>
+
+                                <% } %>
+
+                                <% if(investment.status==="completed"){ %>
+
+                                    <span class="badge badge-success">
+
+                                        Completed
+
+                                    </span>
+
+                                <% } %>
+
+                                <% if(investment.status==="cancelled"){ %>
+
+                                    <span class="badge badge-danger">
+
+                                        Cancelled
+
+                                    </span>
+
+                                <% } %>
+
+                            </td>
+
+                            <td>
+
+                                <%=investment.createdAt.toLocaleDateString()%>
+
+                            </td>
+
+                            <td>
+
+                                <button
+
+                                class="btn btn-success btn-sm withdraw-profit-btn"
+
+                                data-id="<%=investment._id%>"
+
+                                data-profit="<%=investment.currentProfit%>"
+
+                                data-status="<%=investment.status%>">
+
+                                    Withdraw
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    <% }) %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+</div>
 
 
 
 </section>
 
+<!-- ==========================================
+WITHDRAW PROFIT MODAL
+========================================== -->
 
+<div class="modal fade" id="withdrawProfitModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content bg-dark text-white">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title">
+                    Withdraw Current Profit
+                </h5>
+
+                <button
+                    type="button"
+                    class="close text-white"
+                    data-dismiss="modal">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="withdrawProfitForm">
+
+                    <input
+                        type="hidden"
+                        id="investmentId">
+
+                    <input
+                        type="hidden"
+                        id="investmentProfit">
+
+                    <input
+                        type="hidden"
+                        id="investmentStatus">
+
+                    <div class="form-group">
+
+                        <label>
+
+                            Withdrawal Amount
+
+                        </label>
+
+                        <input
+
+                            type="number"
+
+                            id="withdrawAmount"
+
+                            class="form-control"
+
+                            placeholder="Enter amount"
+
+                            min="1"
+
+                            step="0.01"
+
+                            required>
+
+                    </div>
+
+                    <button
+
+                        type="submit"
+
+                        class="btn btn-success btn-block">
+
+                        Withdraw Profit
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+$(document).on(
+
+    "click",
+
+    ".withdraw-profit-btn",
+
+    function(){
+
+        $("#investmentId")
+            .val($(this).data("id"));
+
+        $("#investmentProfit")
+            .val($(this).data("profit"));
+
+        $("#investmentStatus")
+            .val($(this).data("status"));
+
+        $("#withdrawAmount").val("");
+
+        $("#withdrawProfitModal").modal("show");
+
+    }
+
+);
+
+
+
+$("#withdrawProfitForm").submit(
+
+async function(e){
+
+e.preventDefault();
+
+const investmentId=$("#investmentId").val();
+
+const currentProfit=parseFloat($("#investmentProfit").val());
+
+const status=$("#investmentStatus").val();
+
+const amount=parseFloat($("#withdrawAmount").val());
+
+
+/*
+=====================================
+VALIDATION
+=====================================
+*/
+
+if(isNaN(amount)||amount<=0){
+
+Swal.fire({
+
+icon:"error",
+
+title:"Invalid Amount",
+
+text:"Please enter a valid amount."
+
+});
+
+return;
+
+}
+
+
+/*
+=====================================
+STATUS VALIDATION
+=====================================
+*/
+
+if(status.toLowerCase()!=="completed"){
+
+Swal.fire({
+
+icon:"warning",
+
+title:"Withdrawal Not Allowed",
+
+text:"You can't withdraw because the requirement to close this position or take partial profits has not been met."
+
+});
+
+return;
+
+}
+
+
+/*
+=====================================
+PROFIT VALIDATION
+=====================================
+*/
+
+if(amount>currentProfit){
+
+Swal.fire({
+
+icon:"error",
+
+title:"Insufficient Funds",
+
+text:"Withdrawal amount exceeds current profit."
+
+});
+
+return;
+
+}
+
+
+/*
+=====================================
+SEND REQUEST
+=====================================
+*/
+
+try{
+
+const response=await fetch(
+
+"/stock-etf-withdraw-profit/" + investmentId,
+
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+investmentId,
+
+amount
+
+})
+
+}
+
+);
+
+const data=await response.json();
+
+
+if(!response.ok){
+
+throw new Error(data.message);
+
+}
+
+
+$("#withdrawProfitModal").modal("hide");
+
+
+Swal.fire({
+
+icon:"success",
+
+title:"Withdrawal Successful",
+
+text:data.message
+
+}).then(()=>{
+
+location.reload();
+
+});
+
+
+}catch(err){
+
+Swal.fire({
+
+icon:"error",
+
+title:"Error",
+
+text:err.message
+
+});
+
+}
+
+}
+
+);
+
+$("#statusFilter").change(function(){
+
+    const status=$(this).val();
+
+    $("#investmentTable tbody tr").each(function(){
+
+        const rowStatus=$(this).data("status");
+
+        if(status==="all"||rowStatus===status){
+
+            $(this).show();
+
+        }else{
+
+            $(this).hide();
+
+        }
+
+    });
+
+});
+
+</script>
   <%- include('partials/dashboardFooter')%>

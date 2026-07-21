@@ -2024,32 +2024,301 @@ module.exports.stockEtfInvestPost = async (req, res) => {
 
 };
 
+// module.exports.myStockEtfHistory = async (req, res) => {
+
+//     try {
+
+//         const investments =
+//             await StockEtfInvestment
+
+//                 .find({
+
+//                     user: req.params.id
+
+//                 })
+
+//                 .populate(
+
+//                     "theme",
+
+//                     "title type coverImage"
+
+//                 )
+
+//                 .sort({
+
+//                     createdAt: -1
+
+//                 });
+
+//         res.render(
+
+//             "my_stock_etf_history",
+
+//             {
+
+//                 investments,
+
+//                 user: req.user
+
+//             }
+
+//         );
+
+//     }
+
+//     catch (err) {
+
+//         console.log(err);
+
+//         res.redirect("/dashboard");
+
+//     }
+
+// };
+
+/*
+=========================================
+MY STOCK & ETF HISTORY
+=========================================
+*/
+
 module.exports.myStockEtfHistory = async (req, res) => {
 
     try {
 
-        const investments =
-            await StockEtfInvestment
+        /*
+        =========================================
+        FETCH USER
+        =========================================
+        */
 
-                .find({
+        const user = await User.findById(req.params.id);
 
-                    user: req.params.id
+        if (!user) {
 
-                })
+            return res.redirect("/dashboard");
 
-                .populate(
+        }
 
-                    "theme",
+        /*
+        =========================================
+        FILTER
+        =========================================
+        */
 
-                    "title type coverImage"
+        const query = {
+
+            user: req.params.id
+
+        };
+
+        if (
+
+            req.query.status &&
+
+            req.query.status !== "All"
+
+        ) {
+
+            query.status = req.query.status;
+
+        }
+
+        /*
+        =========================================
+        FETCH INVESTMENTS
+        =========================================
+        */
+
+        const investments = await StockEtfInvestment
+
+            .find(query)
+
+            .populate(
+
+                "theme",
+
+                "title type coverImage"
+
+            )
+
+            .sort({
+
+                createdAt: -1
+
+            });
+
+        /*
+        =========================================
+        CALCULATE LIVE PROFIT
+        =========================================
+        */
+
+        const now = new Date();
+
+        investments.forEach(investment => {
+
+            /*
+            -------------------------------------
+            DEFAULT VALUES
+            -------------------------------------
+            */
+
+            investment.currentProfit = 0;
+
+            investment.totalGeneratedProfit = 0;
+
+            investment.daysRunning = 0;
+
+            investment.remainingProfit = 0;
+
+            /*
+            -------------------------------------
+            STOP CALCULATIONS
+            -------------------------------------
+            */
+
+            if (
+
+                investment.status === "completed" ||
+
+                investment.status === "cancelled"
+
+            ) {
+
+                investment.currentProfit = Math.max(
+
+                    0,
+
+                    Number(investment.potentialProfit) -
+
+                    Number(investment.withdrawnProfit || 0)
+
+                );
+
+                investment.totalGeneratedProfit =
+
+                    Number(investment.potentialProfit);
+
+                investment.remainingProfit =
+
+                    Number(investment.potentialProfit) -
+
+                    Number(investment.withdrawnProfit || 0);
+
+                return;
+
+            }
+
+            /*
+            -------------------------------------
+            DAYS RUNNING
+            -------------------------------------
+            */
+
+            const millisecondsPerDay =
+
+                1000 * 60 * 60 * 24;
+
+            const daysRunning = Math.floor(
+
+                (now - investment.createdAt)
+
+                / millisecondsPerDay
+
+            );
+
+            investment.daysRunning =
+
+                Math.max(0, daysRunning);
+
+            /*
+            -------------------------------------
+            DAILY PROFIT
+            2.5%
+            -------------------------------------
+            */
+
+            const dailyProfit =
+
+                Number(investment.totalAmount) * 0.025;
+
+            /*
+            -------------------------------------
+            GENERATED PROFIT
+            -------------------------------------
+            */
+
+            let generatedProfit =
+
+                dailyProfit *
+
+                investment.daysRunning;
+
+            /*
+            -------------------------------------
+            NEVER EXCEED POTENTIAL PROFIT
+            -------------------------------------
+            */
+
+            generatedProfit = Math.min(
+
+                generatedProfit,
+
+                Number(investment.potentialProfit)
+
+            );
+
+            investment.totalGeneratedProfit =
+
+                generatedProfit;
+
+            /*
+            -------------------------------------
+            CURRENT PROFIT
+            -------------------------------------
+            */
+
+            investment.currentProfit = Math.max(
+
+                0,
+
+                generatedProfit -
+
+                Number(
+
+                    investment.withdrawnProfit || 0
 
                 )
 
-                .sort({
+            );
 
-                    createdAt: -1
+            /*
+            -------------------------------------
+            REMAINING PROFIT
+            -------------------------------------
+            */
 
-                });
+            investment.remainingProfit = Math.max(
+
+                0,
+
+                Number(investment.potentialProfit)
+
+                -
+
+                generatedProfit
+
+            );
+
+        });
+
+        /*
+        =========================================
+        RENDER
+        =========================================
+        */
 
         res.render(
 
@@ -2057,9 +2326,13 @@ module.exports.myStockEtfHistory = async (req, res) => {
 
             {
 
+                user,
+
                 investments,
 
-                user: req.user
+                selectedStatus:
+
+                    req.query.status || "All"
 
             }
 
@@ -2077,6 +2350,315 @@ module.exports.myStockEtfHistory = async (req, res) => {
 
 };
 
+/*
+=========================================
+WITHDRAW STOCK / ETF PROFIT
+=========================================
+*/
+
+module.exports.stockEtfWithdrawProfit = async (req, res) => {
+
+    try {
+
+        /*
+        =====================================
+        FIND INVESTMENT
+        =====================================
+        */
+
+        const investment = await StockEtfInvestment
+
+            .findById(req.params.investmentId);
+
+        if (!investment) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Investment not found."
+
+            });
+
+        }
+
+        /*
+        =====================================
+        FIND USER
+        =====================================
+        */
+
+        const user = await User.findById(
+
+            investment.user
+
+        );
+
+        if (!user) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "User not found."
+
+            });
+
+        }
+
+        /*
+        =====================================
+        AMOUNT
+        =====================================
+        */
+
+        const amount = Number(req.body.amount);
+
+        if (
+
+            isNaN(amount) ||
+
+            amount <= 0
+
+        ) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Invalid withdrawal amount."
+
+            });
+
+        }
+
+        /*
+        =====================================
+        STATUS VALIDATION
+        =====================================
+        */
+
+        if (
+
+            investment.status !== "Completed"
+
+        ) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "You can't withdraw because the requirement to close this position or take partial profits has not been met."
+
+            });
+
+        }
+
+        /*
+        =====================================
+        CALCULATE CURRENT PROFIT
+        =====================================
+        */
+
+        const completedDate =
+
+            investment.completedAt ||
+
+            investment.createdAt;
+
+        const today = new Date();
+
+        const millisecondsPerDay =
+
+            1000 * 60 * 60 * 24;
+
+        const daysRunning = Math.floor(
+
+            (
+
+                today -
+
+                investment.createdAt
+
+            )
+
+            /
+
+            millisecondsPerDay
+
+        );
+
+        const dailyProfit =
+
+            Number(
+
+                investment.totalAmount
+
+            ) * 0.025;
+
+        let generatedProfit =
+
+            dailyProfit *
+
+            Math.max(
+
+                0,
+
+                daysRunning
+
+            );
+
+        generatedProfit = Math.min(
+
+            generatedProfit,
+
+            Number(
+
+                investment.potentialProfit
+
+            )
+
+        );
+
+        const currentProfit = Math.max(
+
+            0,
+
+            generatedProfit -
+
+            Number(
+
+                investment.withdrawnProfit || 0
+
+            )
+
+        );
+
+        /*
+        =====================================
+        BALANCE VALIDATION
+        =====================================
+        */
+
+        if (
+
+            amount >
+
+            currentProfit
+
+        ) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Insufficient profit balance."
+
+            });
+
+        }
+
+        /*
+        =====================================
+        UPDATE WITHDRAWN PROFIT
+        =====================================
+        */
+
+        investment.withdrawnProfit =
+
+            Number(
+
+                investment.withdrawnProfit || 0
+
+            )
+
+            +
+
+            amount;
+
+        /*
+        =====================================
+        CREDIT USER BALANCE
+        =====================================
+        */
+
+        user.balance =
+
+            Number(user.balance || 0)
+
+            +
+
+            amount;
+
+        /*
+        =====================================
+        SAVE
+        =====================================
+        */
+
+        await investment.save();
+
+        await user.save();
+
+        /*
+        =====================================
+        REMAINING PROFIT
+        =====================================
+        */
+
+        const remainingProfit =
+
+            currentProfit -
+
+            amount;
+
+        /*
+        =====================================
+        RESPONSE
+        =====================================
+        */
+
+        return res.json({
+
+            success: true,
+
+            message:
+
+                `$${amount.toFixed(2)} has been successfully added to your account balance.`,
+
+            currentProfit:
+
+                remainingProfit.toFixed(2),
+
+            balance:
+
+                Number(
+
+                    user.balance
+
+                ).toFixed(2)
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.log(err);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message:
+
+                "Internal server error."
+
+        });
+
+    }
+
+};
 /*
 =========================================
 LIVE STOCK / ETF PRICE
