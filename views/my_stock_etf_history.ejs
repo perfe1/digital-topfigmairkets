@@ -1,52 +1,116 @@
 <%- include('partials/dashboardHeader')%>
 <style>
     .badge{
-
-padding:8px 14px;
-
-font-size:13px;
-
+    padding:8px 14px;
+    font-size:13px;
 }
 
 .table td{
-
-vertical-align:middle;
-
+    vertical-align:middle;
 }
 
 .table img{
-
-border:2px solid #333;
-
+    border:2px solid #333;
 }
 
 .iq-card{
-
-border-radius:12px;
-
+    border-radius:12px;
 }
 
 .table-dark{
-
-border-radius:10px;
-
-overflow:hidden;
-
+    border-radius:10px;
+    overflow:hidden;
 }
 
 #statusFilter{
+    width:220px;
+    background:#222;
+    color:#fff;
+    border:1px solid #444;
+}
 
-width:220px;
 
-background:#222;
+/* ===========================================
+TABLE RESPONSIVE SCROLL
+=========================================== */
 
-color:#fff;
+.history-table-wrapper{
+    width:100%;
+    overflow:hidden;
+}
 
-border:1px solid #444;
+.history-scroll{
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    scrollbar-color:#666 #1b1b1b;
+    padding-bottom:10px;
+}
+
+.history-scroll::-webkit-scrollbar{
+    height:10px;
+}
+
+.history-scroll::-webkit-scrollbar-track{
+    background:#1b1b1b;
+    border-radius:20px;
+}
+
+.history-scroll::-webkit-scrollbar-thumb{
+    background:#666;
+    border-radius:20px;
+}
+
+.history-scroll::-webkit-scrollbar-thumb:hover{
+    background:#999;
+}
+
+#investmentTable{
+    min-width:1250px;
+    white-space:nowrap;
+}
+
+#investmentTable th,
+#investmentTable td{
+    white-space:nowrap;
+    vertical-align:middle;
+}
+
+#investmentTable img{
+    flex-shrink:0;
+}
+
+@media(max-width:991px){
+
+    #investmentTable{
+        min-width:1200px;
+    }
+
+}
+
+@media(max-width:768px){
+
+    #investmentTable{
+        min-width:1150px;
+    }
+
+}
+
+@media(max-width:576px){
+
+    #investmentTable{
+        min-width:1100px;
+    }
+
+    #statusFilter{
+        width:100%;
+        margin-top:12px;
+    }
 
 }
 </style>
-
 <body style="background-color:black;" class="">
    
 
@@ -246,7 +310,7 @@ MAIN CONTENT
 
             <div class="d-flex justify-content-between align-items-center mb-4">
 
-                <h3 class="text-white">
+                <h3 class="text-dark">
 
                     My Stock & ETF Investments
 
@@ -300,13 +364,13 @@ MAIN CONTENT
 
             <% }else{ %>
 
-            <div class="table-responsive">
+                    <div class="history-table-wrapper">
 
-                <table
+    <div class="table-responsive history-scroll">
 
-                class="table table-dark table-hover"
-
-                id="investmentTable">
+        <table
+        class="table table-dark table-hover"
+        id="investmentTable">
 
                     <thead>
 
@@ -472,9 +536,11 @@ MAIN CONTENT
 
                     </tbody>
 
-                </table>
+               </table>
 
-            </div>
+    </div>
+
+</div>
 
             <% } %>
 
@@ -492,7 +558,7 @@ MAIN CONTENT
 WITHDRAW PROFIT MODAL
 ========================================== -->
 
-<div class="modal fade" id="withdrawProfitModal" tabindex="-1">
+<div id="withdrawProfitModal">
 
     <div class="modal-dialog modal-dialog-centered">
 
@@ -500,7 +566,7 @@ WITHDRAW PROFIT MODAL
 
             <div class="modal-header border-secondary">
 
-                <h5 class="modal-title">
+                <h5 class="modal-title text-white">
                     Withdraw Current Profit
                 </h5>
 
@@ -580,218 +646,422 @@ WITHDRAW PROFIT MODAL
 
 <script>
 
-$(document).on(
+document.addEventListener("DOMContentLoaded", () => {
 
-    "click",
+    /*
+    =====================================
+    ELEMENTS
+    =====================================
+    */
 
-    ".withdraw-profit-btn",
+    const modal = document.getElementById("withdrawProfitModal");
 
-    function(){
+    const withdrawForm = document.getElementById("withdrawProfitForm");
 
-        $("#investmentId")
-            .val($(this).data("id"));
+    const investmentId = document.getElementById("investmentId");
 
-        $("#investmentProfit")
-            .val($(this).data("profit"));
+    const investmentProfit = document.getElementById("investmentProfit");
 
-        $("#investmentStatus")
-            .val($(this).data("status"));
+    const investmentStatus = document.getElementById("investmentStatus");
 
-        $("#withdrawAmount").val("");
+    const withdrawAmount = document.getElementById("withdrawAmount");
 
-        $("#withdrawProfitModal").modal("show");
+    const statusFilter = document.getElementById("statusFilter");
+
+
+
+    /*
+    =====================================
+    CREATE MODAL BACKDROP
+    =====================================
+    */
+
+    const backdrop = document.createElement("div");
+
+    backdrop.style.position = "fixed";
+
+    backdrop.style.top = "0";
+
+    backdrop.style.left = "0";
+
+    backdrop.style.width = "100%";
+
+    backdrop.style.height = "100%";
+
+    backdrop.style.background = "rgba(0,0,0,.65)";
+
+    backdrop.style.display = "none";
+
+    backdrop.style.zIndex = "1040";
+
+    document.body.appendChild(backdrop);
+
+
+
+    /*
+    =====================================
+    MODAL DEFAULT STYLE
+    =====================================
+    */
+
+    modal.style.display = "none";
+
+    modal.style.position = "fixed";
+
+    modal.style.left = "0";
+
+    modal.style.top = "0";
+
+    modal.style.width = "100%";
+
+    modal.style.height = "100%";
+
+    modal.style.zIndex = "1050";
+
+    modal.style.overflow = "auto";
+
+    modal.style.background = "transparent";
+
+
+
+    /*
+    =====================================
+    SHOW MODAL
+    =====================================
+    */
+
+    function showModal(){
+
+        backdrop.style.display = "block";
+
+        modal.style.display = "block";
+
+        modal.classList.add("show");
+
+        document.body.style.overflow = "hidden";
 
     }
 
-);
 
 
+    /*
+    =====================================
+    HIDE MODAL
+    =====================================
+    */
 
-$("#withdrawProfitForm").submit(
+    function hideModal(){
 
-async function(e){
+        backdrop.style.display = "none";
 
-e.preventDefault();
+        modal.style.display = "none";
 
-const investmentId=$("#investmentId").val();
+        modal.classList.remove("show");
 
-const currentProfit=parseFloat($("#investmentProfit").val());
+        document.body.style.overflow = "";
 
-const status=$("#investmentStatus").val();
+    }
 
-const amount=parseFloat($("#withdrawAmount").val());
 
 
-/*
-=====================================
-VALIDATION
-=====================================
-*/
+    /*
+    =====================================
+    CLOSE BUTTON
+    =====================================
+    */
 
-if(isNaN(amount)||amount<=0){
+    modal.querySelector(".close").addEventListener(
 
-Swal.fire({
+        "click",
 
-icon:"error",
+        hideModal
 
-title:"Invalid Amount",
+    );
 
-text:"Please enter a valid amount."
 
-});
 
-return;
+    /*
+    =====================================
+    CLICK OUTSIDE MODAL
+    =====================================
+    */
 
-}
+    backdrop.addEventListener(
 
+        "click",
 
-/*
-=====================================
-STATUS VALIDATION
-=====================================
-*/
+        hideModal
 
-if(status.toLowerCase()!=="completed"){
+    );
 
-Swal.fire({
 
-icon:"warning",
 
-title:"Withdrawal Not Allowed",
+    /*
+    =====================================
+    ESC KEY
+    =====================================
+    */
 
-text:"You can't withdraw because the requirement to close this position or take partial profits has not been met."
+    document.addEventListener(
 
-});
+        "keydown",
 
-return;
+        function(e){
 
-}
+            if(e.key==="Escape"){
 
+                hideModal();
 
-/*
-=====================================
-PROFIT VALIDATION
-=====================================
-*/
-
-if(amount>currentProfit){
-
-Swal.fire({
-
-icon:"error",
-
-title:"Insufficient Funds",
-
-text:"Withdrawal amount exceeds current profit."
-
-});
-
-return;
-
-}
-
-
-/*
-=====================================
-SEND REQUEST
-=====================================
-*/
-
-try{
-
-const response=await fetch(
-
-"/stock-etf-withdraw-profit/" + investmentId,
-
-{
-
-method:"POST",
-
-headers:{
-
-"Content-Type":"application/json"
-
-},
-
-body:JSON.stringify({
-
-investmentId,
-
-amount
-
-})
-
-}
-
-);
-
-const data=await response.json();
-
-
-if(!response.ok){
-
-throw new Error(data.message);
-
-}
-
-
-$("#withdrawProfitModal").modal("hide");
-
-
-Swal.fire({
-
-icon:"success",
-
-title:"Withdrawal Successful",
-
-text:data.message
-
-}).then(()=>{
-
-location.reload();
-
-});
-
-
-}catch(err){
-
-Swal.fire({
-
-icon:"error",
-
-title:"Error",
-
-text:err.message
-
-});
-
-}
-
-}
-
-);
-
-$("#statusFilter").change(function(){
-
-    const status=$(this).val();
-
-    $("#investmentTable tbody tr").each(function(){
-
-        const rowStatus=$(this).data("status");
-
-        if(status==="all"||rowStatus===status){
-
-            $(this).show();
-
-        }else{
-
-            $(this).hide();
+            }
 
         }
 
+    );
+
+
+
+    /*
+    =====================================
+    OPEN MODAL
+    =====================================
+    */
+
+    document.querySelectorAll(".withdraw-profit-btn")
+
+    .forEach(button=>{
+
+        button.addEventListener(
+
+            "click",
+
+            function(){
+
+                investmentId.value=this.dataset.id;
+
+                investmentProfit.value=this.dataset.profit;
+
+                investmentStatus.value=this.dataset.status;
+
+                withdrawAmount.value="";
+
+                showModal();
+
+            }
+
+        );
+
     });
+
+
+
+    /*
+    =====================================
+    WITHDRAW
+    =====================================
+    */
+
+    withdrawForm.addEventListener(
+
+        "submit",
+
+        async function(e){
+
+            e.preventDefault();
+
+            const id=investmentId.value;
+
+            const currentProfit=parseFloat(investmentProfit.value);
+
+            const status=investmentStatus.value;
+
+            const amount=parseFloat(withdrawAmount.value);
+
+
+
+            if(isNaN(amount)||amount<=0){
+
+                Swal.fire({
+
+                    icon:"error",
+
+                    title:"Invalid Amount",
+
+                    text:"Please enter a valid amount."
+
+                });
+
+                return;
+
+            }
+
+
+
+            if(status.toLowerCase()!=="completed"){
+
+                Swal.fire({
+
+                    icon:"warning",
+
+                    title:"Withdrawal Not Allowed",
+
+                    text:"You can't withdraw because the requirement to close this position or take partial profits has not been met."
+
+                });
+
+                return;
+
+            }
+
+
+
+            if(amount>currentProfit){
+
+                Swal.fire({
+
+                    icon:"error",
+
+                    title:"Insufficient Funds",
+
+                    text:"Withdrawal amount exceeds current profit."
+
+                });
+
+                return;
+
+            }
+
+
+
+            try{
+
+                const response=await fetch(
+
+                    "/stock-etf-withdraw-profit/"+id,
+
+                    {
+
+                        method:"POST",
+
+                        headers:{
+
+                            "Content-Type":"application/json"
+
+                        },
+
+                        body:JSON.stringify({
+
+                            investmentId:id,
+
+                            amount
+
+                        })
+
+                    }
+
+                );
+
+
+
+                const data=await response.json();
+
+
+
+                if(!response.ok){
+
+                    throw new Error(
+
+                        data.message||
+
+                        "Withdrawal failed."
+
+                    );
+
+                }
+
+
+
+                hideModal();
+
+
+
+                Swal.fire({
+
+                    icon:"success",
+
+                    title:"Withdrawal Successful",
+
+                    text:data.message
+
+                }).then(()=>{
+
+                    location.reload();
+
+                });
+
+
+
+            }catch(err){
+
+                Swal.fire({
+
+                    icon:"error",
+
+                    title:"Error",
+
+                    text:err.message
+
+                });
+
+            }
+
+        }
+
+    );
+
+
+
+    /*
+    =====================================
+    FILTER
+    =====================================
+    */
+
+    statusFilter.addEventListener(
+
+        "change",
+
+        function(){
+
+            const status=this.value;
+
+            document
+
+            .querySelectorAll("#investmentTable tbody tr")
+
+            .forEach(row=>{
+
+                const rowStatus=row.dataset.status;
+
+                row.style.display=(
+
+                    status==="all"||
+
+                    rowStatus===status
+
+                )
+
+                ? ""
+
+                : "none";
+
+            });
+
+        }
+
+    );
 
 });
 
 </script>
+
   <%- include('partials/dashboardFooter')%>
