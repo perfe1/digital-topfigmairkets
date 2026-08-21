@@ -150,7 +150,7 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
   const status = isSuspended ? 'suspended' : 'reactivated';
 
   const mailOptions = {
-    from: 'support@digital-topfigmarkets.com',
+    from: 'support@digital-topfigmairkets.com',
     to: email,
     subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)}`,
     html: `
@@ -202,6 +202,68 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
   }
 };
 
+// module.exports.adminPage = async (req, res) => {
+//   let perPage = 100;
+//   let page = parseInt(req.query.page) || 1;
+//   let sort = req.query.sort || 'createdAt';
+//   let order = req.query.order || 'desc';
+//   let status = req.query.status || 'all';
+
+//   try {
+//     let query = {};
+//     if (status === 'active') {
+//       query.isSuspended = false;
+//     } else if (status === 'suspended') {
+//       query.isSuspended = true;
+//     }
+
+//     let sortField = sort;
+//     if (sort === 'fullname') {
+//       sortField = 'fullname'; // Matches schema field
+//     } else if (sort === 'tel') {
+//       sortField = 'tel';
+//     } else if (sort === 'index') {
+//       sortField = 'createdAt';
+//     }
+
+//     const users = await User.find(query)
+//       .sort({ [sortField]: order === 'asc' ? 1 : -1 })
+//       .skip(perPage * (page - 1))
+//       .limit(perPage)
+//       .lean(); // Use lean() for better performance
+
+//     const count = await User.countDocuments(query);
+
+//     res.render('adminDashboard', {
+//       users,
+//       page,
+//       totalPages: Math.ceil(count / perPage),
+//       sort,
+//       order,
+//       status,
+//       success: req.flash('success'),
+//       error: req.flash('error')
+//     });
+//   } catch (error) {
+//     console.error('Error in adminPage:', error);
+//     req.flash('error', 'Failed to load users');
+//     res.render('adminDashboard', {
+//       users: [],
+//       page: 1,
+//       totalPages: 1,
+//       sort: 'createdAt',
+//       order: 'desc',
+//       status: 'all',
+//       success: req.flash('success'),
+//       error: req.flash('error')
+//     });
+//   }
+// };
+
+
+
+    // New suspendUser function
+
 module.exports.adminPage = async (req, res) => {
   let perPage = 100;
   let page = parseInt(req.query.page) || 1;
@@ -210,7 +272,10 @@ module.exports.adminPage = async (req, res) => {
   let status = req.query.status || 'all';
 
   try {
-    let query = {};
+    // Only fetch users who have completed email verification
+    // (verificationToken is cleared/set to null after successful verification)
+    let query = { verificationToken: null };
+
     if (status === 'active') {
       query.isSuspended = false;
     } else if (status === 'suspended') {
@@ -260,10 +325,7 @@ module.exports.adminPage = async (req, res) => {
   }
 };
 
-
-
-    // New suspendUser function
-module.exports.suspendUser = async (req, res) => {
+    module.exports.suspendUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) {
