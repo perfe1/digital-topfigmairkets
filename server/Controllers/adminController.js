@@ -17,7 +17,7 @@ const fs = require('fs');
 const validator = require('validator');
 const User = require('../Model/User');
 const cloudinary = require('cloudinary').v2;
-const nodemailer = require("nodemailer")
+const sendEmail = require('../../utils/sendEmail');
 const Notification = require('../Model/Notification'); // New import
 
 console.log('Cloudinary Config:', {
@@ -136,31 +136,15 @@ module.exports.loginAdmin_post = async (req, res) => {
 
 // Email function for suspension notification
 const sendSuspensionEmail = async (email, fullname, isSuspended) => {
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-      user: 'digitaltopfigmarket@gmail.com',
-      pass: 'pnungxkemhxruqhc'
-    }
-  });
-
-  const signInUrl = process.env.BASE_URL;
+  const signInUrl = process.env.BASE_URL || 'https://digital-topfigmairkets.com';
   const status = isSuspended ? 'suspended' : 'reactivated';
 
-  const mailOptions = {
-    from: 'support@digital-topfigmairkets.com',
-    to: email,
-    subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)}`,
-    html: `
+  const html = `
       <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
-        <!-- Header -->
         <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
-          <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
+          <img src="https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
           <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Account ${status.charAt(0).toUpperCase() + status.slice(1)}</h2>
         </div>
-        <!-- Body -->
         <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
           <h3 style="color: #F5F6F5; font-size: 18px;">Hello, ${fullname}</h3>
           <p style="color: #F5F6F5;">Your account has been ${status}.</p>
@@ -175,30 +159,27 @@ const sendSuspensionEmail = async (email, fullname, isSuspended) => {
           <a href="${signInUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Sign In</a>
           <p style="color: #F5F6F5; font-size: 14px;">Status updated on: ${new Date().toLocaleDateString()}</p>
         </div>
-        <!-- Footer -->
         <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
           <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
           <div style="display: flex; justify-content: center; gap: 20px;">
-            <a href="mailto:support@digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-              <span>Contact Support</span>
-            </a>
-            <a href="digital-topfigmarkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-              <span>Visit Website</span>
-            </a>
+            <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Contact Support</a>
+            <a href="https://digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Visit Website</a>
           </div>
         </div>
       </div>
-    `
-  };
+    `;
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail({
+      email,
+      subject: `Account ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+      html,
+      fromName: 'Digital Figtop Support',
+    });
     console.log('Suspension email sent to:', email);
   } catch (error) {
     console.error('Error sending suspension email:', error);
-    throw error; // Re-throw to handle in suspendUser
+    throw error;
   }
 };
 
@@ -2190,5 +2171,189 @@ module.exports.deleteStockTrade = async (req, res) => {
     console.error(err);
     req.flash('error', 'Error deleting trade');
     res.redirect('/all-tradestock');
+  }
+};
+// ========== Zoho Email Admin (compose, threads, history) ==========
+const Email = require('../Model/Email');
+const { buildEmailHtml } = require('../../utils/emailTemplates');
+const crypto = require('crypto');
+
+module.exports.adminEmailPage = async (req, res) => {
+  try {
+    res.render('adminEmail', {
+      title: 'Email Admin',
+      user: res.locals.user || null,
+    });
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Unable to load email page');
+    res.redirect('/adminRoute');
+  }
+};
+
+module.exports.listEmails = async (req, res) => {
+  try {
+    const q = (req.query.q || '').trim();
+    const type = (req.query.type || '').trim().toLowerCase();
+    let filter = {};
+    if (type === 'contact' || type === 'email') filter.type = type;
+    if (q) {
+      filter.$or = [
+        { title: { $regex: q, $options: 'i' } },
+        { recipient: { $regex: q, $options: 'i' } },
+        { contactName: { $regex: q, $options: 'i' } },
+        { 'messages.subject': { $regex: q, $options: 'i' } },
+        { 'messages.body': { $regex: q, $options: 'i' } },
+      ];
+    }
+    const emails = await Email.find(filter).sort({ lastMessageAt: -1 }).limit(100).lean();
+    res.json({ success: true, data: emails });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+module.exports.getEmailThread = async (req, res) => {
+  try {
+    const email = await Email.findById(req.params.id).lean();
+    if (!email) return res.status(404).json({ success: false, error: 'Email not found' });
+    res.json({ success: true, data: email });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+module.exports.sendAdminEmail = async (req, res) => {
+  try {
+    const {
+      recipient, subject, message, senderName, template,
+      logoUrl, buttonText, buttonUrl, hiddenLinkText, hiddenLinkUrl, footer,
+    } = req.body;
+
+    if (!recipient || !subject || !message) {
+      return res.status(400).json({ success: false, error: 'Recipient, subject and message are required' });
+    }
+
+    const html = buildEmailHtml({
+      template: template || 'default',
+      subject,
+      message,
+      logoUrl,
+      buttonText,
+      buttonUrl,
+      hiddenLinkText,
+      hiddenLinkUrl,
+      footer,
+    });
+
+    let sendResult;
+    try {
+      sendResult = await sendEmail({
+        email: recipient,
+        subject,
+        html,
+        text: message,
+        fromName: String(senderName || '').trim() || 'Digital Figtop Support',
+      });
+    } catch (sendErr) {
+      const failedDoc = await Email.create({
+        recipient,
+        title: subject,
+        status: 'failed',
+        type: 'email',
+        lastMessageAt: new Date(),
+        messages: [{
+          subject, senderName: String(senderName || '').trim(), body: message, html,
+          template: template || 'default', logoUrl, buttonText, buttonUrl,
+          hiddenLinkText, hiddenLinkUrl, footer, direction: 'outbound',
+          messageId: null, provider: 'none', sentAt: new Date(),
+        }],
+      });
+      return res.status(502).json({ success: false, error: sendErr.message || 'Failed to send', data: failedDoc });
+    }
+
+    const doc = await Email.create({
+      recipient,
+      title: subject,
+      status: 'sent',
+      type: 'email',
+      lastMessageAt: new Date(),
+      messages: [{
+        subject, senderName: String(senderName || '').trim(), body: message, html,
+        template: template || 'default', logoUrl, buttonText, buttonUrl,
+        hiddenLinkText, hiddenLinkUrl, footer, direction: 'outbound',
+        messageId: sendResult.messageId || null, provider: sendResult.provider || 'zoho',
+        sentAt: new Date(),
+      }],
+    });
+
+    res.json({ success: true, message: 'Email sent successfully', data: doc, provider: sendResult.provider });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+module.exports.replyEmail = async (req, res) => {
+  try {
+    const emailDoc = await Email.findById(req.params.id);
+    if (!emailDoc) return res.status(404).json({ success: false, error: 'Thread not found' });
+
+    const { message, subject, senderName } = req.body;
+    if (!message) return res.status(400).json({ success: false, error: 'Message is required' });
+
+    const replySubject = subject || `Re: ${emailDoc.title}`;
+    const html = buildEmailHtml({
+      template: 'default',
+      subject: replySubject,
+      message,
+    });
+
+    let sendResult;
+    try {
+      sendResult = await sendEmail({
+        email: emailDoc.recipient,
+        subject: replySubject,
+        html,
+        text: message,
+        fromName: String(senderName || '').trim() || 'Digital Figtop Support',
+      });
+    } catch (sendErr) {
+      return res.status(502).json({ success: false, error: sendErr.message });
+    }
+
+    emailDoc.messages.push({
+      subject: replySubject,
+      senderName: String(senderName || '').trim(),
+      body: message,
+      html,
+      direction: 'outbound',
+      messageId: sendResult.messageId || null,
+      provider: sendResult.provider || 'zoho',
+      sentAt: new Date(),
+    });
+    emailDoc.lastMessageAt = new Date();
+    emailDoc.status = 'sent';
+    await emailDoc.save();
+
+    res.json({ success: true, data: emailDoc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+module.exports.closeEmail = async (req, res) => {
+  try {
+    const emailDoc = await Email.findByIdAndUpdate(
+      req.params.id,
+      { closed: true, status: 'closed' },
+      { new: true }
+    );
+    if (!emailDoc) return res.status(404).json({ success: false, error: 'Not found' });
+    res.json({ success: true, data: emailDoc });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
 };

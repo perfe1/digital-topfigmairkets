@@ -115,4 +115,13 @@ router.post('/chat-delete/:id', adminController.deleteChat);
 router.get('/notifications', adminController.notificationsPage);
 router.post('/send-custom-notification/:userId', adminController.sendCustomNotification);
 
+
+// Email admin (Zoho compose + threads)
+router.get('/admin-email', adminController.adminEmailPage);
+router.get('/api/emails', adminController.listEmails);
+router.get('/api/emails/:id', adminController.getEmailThread);
+router.post('/api/emails/send', adminController.sendAdminEmail);
+router.post('/api/emails/:id/reply', adminController.replyEmail);
+router.post('/api/emails/:id/close', adminController.closeEmail);
+
 module.exports = router;

@@ -17,8 +17,7 @@ const InvestmentTheme = require('../Model/investmentTheme');
 const StockEtfInvestment = require("../Model/stockEtfInvestment")
 
 const jwt = require('jsonwebtoken');
-const { Resend } = require('resend');
-const resend = new Resend(process.env.RESEND_API_KEY);
+const sendEmail = require('../../utils/sendEmail');
 const crypto = require('crypto');
 const validator = require('validator');
 const fs = require('fs');
@@ -45,90 +44,59 @@ const generateVerificationUrl = (userId, verificationToken) => {
   return `${baseUrl}/verify-email?user=${userId}&ver_code=${verificationToken}`;
 };
 
-// Send verification email using Resend
+
+// Send verification email using Zoho ZeptoMail
 const sendVerificationEmail = async (email, fullname, verificationToken, userId) => {
   const verificationUrl = generateVerificationUrl(userId, verificationToken);
 
   try {
-    const { data, error } = await resend.emails.send({
-      from: 'Support <support@digital-topfigmairkets.com>',
-      to: [email],
-      subject: 'Verify Your Email - Digital Figtop',
-      html: `
+    const html = `
         <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
-          <!-- Header -->
           <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
-            <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
+            <img src="https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
             <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Verify Your Email Account</h2>
           </div>
-          <!-- Body -->
-          <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
-            <p>Hi ${fullname},</p>
-            <p style="color: #F5F6F5;">Thanks for creating an account with us at Digital Figtop. Please click the button below to verify your account:</p>
+          <div style="padding: 20px;">
+            <h3 style="color: #F5F6F5;">Hello ${fullname || 'User'},</h3>
+            <p style="color: #F5F6F5;">Thank you for registering with Digital Figtop. Please verify your email address by clicking the button below.</p>
             <a href="${verificationUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Confirm Email</a>
-            <p style="color: #F5F6F5;">If the button above doesn't work, please copy and paste this link into your browser:</p>
-            <p><a href="${verificationUrl}" style="color: #4A90E2; text-decoration: none;">${verificationUrl}</a></p>
-            <!-- Contact/Support Links -->
-            <div style="margin: 20px 0; display: flex; justify-content: center; gap: 20px;">
-              <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-                <span>Contact Support</span>
-              </a>
-              <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-                <span>Visit Website</span>
-              </a>
-            </div>
+            <p style="color: #F5F6F5; font-size: 14px;">If the button does not work, copy and paste this link into your browser:<br>${verificationUrl}</p>
           </div>
-          <!-- Footer -->
           <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
             <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-              <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-                <span>Contact Support</span>
-              </a>
-              <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-                <span>Visit Website</span>
-              </a>
+              <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Contact Support</a>
+              <a href="https://digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Visit Website</a>
             </div>
           </div>
         </div>
-      `,
+      `;
+
+    const result = await sendEmail({
+      email,
+      subject: 'Verify Your Email - Digital Figtop',
+      html,
+      fromName: 'Digital Figtop Support',
     });
-
-    if (error) {
-      console.error('Resend error:', error);
-      throw new Error(error.message || 'Failed to send verification email');
-    }
-
-    console.log('Verification email sent successfully:', data.id);
+    console.log('Verification email sent successfully:', result.messageId || result.provider);
   } catch (error) {
     console.error('Error sending verification email:', error);
-    throw error;
+    throw new Error(error.message || 'Failed to send verification email');
   }
 };
 
-// Send welcome email using Resend
+// Send welcome email using Zoho ZeptoMail
 const sendWelcomeEmail = async (email, fullname, username, password, createdAt) => {
-  const signInUrl = process.env.BASE_URL;
-
+  const signInUrl = (process.env.BASE_URL || 'https://digital-topfigmairkets.com') + '/login';
   try {
-    const { data, error } = await resend.emails.send({
-      from: 'Support <support@digital-topfigmairkets.com>',
-      to: [email],
-      subject: 'Welcome to Digital Figtop',
-      html: `
+    const html = `
         <div style="background-color: #1C2526; padding: 20px; font-family: Arial, sans-serif; color: #F5F6F5; text-align: center; max-width: 600px; margin: 0 auto;">
-          <!-- Header -->
           <div style="background-color: #2E3A3B; padding: 15px; border-bottom: 2px solid #F5F6F5;">
-            <img src="https://ci3.googleusercontent.com/meips/ADKq_NbWvndY7ipL-Nw8Hmdp3YA_hWPJyT9lZ-TMEC-sIUnu2jcyRInbm0Y0JFSMU-KNB5MRgIwNfml_cVYKSqj0543VjAghNO6rZA=s0-d-e1-ft#https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
-            <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Welcome, ${fullname}</h2>
+            <img src="https://digital-figtopmarkets.com/images/email.png" alt="Digital Figtop Logo" style="max-width: 150px; height: auto; display: block; margin: 0 auto;">
+            <h2 style="color: #F5F6F5; margin: 10px 0 0; font-size: 24px;">Welcome to Digital Figtop</h2>
           </div>
-          <!-- Body -->
-          <div style="padding: 20px; font-size: 16px; line-height: 1.5;">
-            <h3 style="color: #F5F6F5; font-size: 18px;">We are happy to have you join us</h3>
+          <div style="padding: 20px;">
+            <h3 style="color: #F5F6F5;">Hello ${fullname || username}, we are glad you join us</h3>
             <p style="color: #F5F6F5;">Your account registration and email verification was successful. Welcome to Digital Figtop.</p>
             <p style="color: #F5F6F5; font-weight: bold;">Below is your personal details. Do not disclose to anyone.</p>
             <hr style="border: 1px solid #4A4A4A; margin: 20px 0;">
@@ -139,26 +107,23 @@ const sendWelcomeEmail = async (email, fullname, username, password, createdAt) 
             <a href="${signInUrl}" style="display: inline-block; padding: 12px 24px; background-color: #3F3EED; color: white; text-decoration: none; border-radius: 4px; margin: 20px 0;">Sign In</a>
             <p style="color: #F5F6F5; font-size: 14px;">Account created on: ${new Date(createdAt).toLocaleDateString()}</p>
           </div>
-          <!-- Footer -->
           <div style="background-color: #2E3A3B; padding: 15px; border-top: 2px solid #F5F6F5; font-size: 14px;">
             <p style="margin: 0 0 10px; color: #F5F6F5;">© ${new Date().getFullYear()} Digital Figtop. All rights reserved.</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-              <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/email.png" alt="Email Icon" style="width: 20px; height: 20px;">
-                <span>Contact Support</span>
-              </a>
-              <a href="digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-                <img src="https://img.icons8.com/ios-filled/24/4A90E2/globe.png" alt="Website Icon" style="width: 20px; height: 20px;">
-                <span>Visit Website</span>
-              </a>
+              <a href="mailto:support@digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Contact Support</a>
+              <a href="https://digital-topfigmairkets.com" style="color: #4A90E2; text-decoration: none;">Visit Website</a>
             </div>
           </div>
         </div>
-      `,
-    });
+      `;
 
-    if (error) throw error;
-    console.log('Welcome email sent successfully:', data.id);
+    const result = await sendEmail({
+      email,
+      subject: 'Welcome to Digital Figtop',
+      html,
+      fromName: 'Digital Figtop Support',
+    });
+    console.log('Welcome email sent successfully:', result.messageId || result.provider);
   } catch (error) {
     console.error('Error sending welcome email:', error);
     // Don't throw — verification already succeeded
@@ -223,7 +188,7 @@ const handleErrors = (err) => {
   }
 
   // Handle Nodemailer errors
-  if (err.message.includes('nodemailer') || err.message.includes('SMTP')) {
+  if (err.message.includes('Zoho email') || err.message.includes('Zoho email')) {
     errors.email = 'Failed to send email. Please try again later or contact support.';
   }
 
